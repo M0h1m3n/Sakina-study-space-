@@ -1,0 +1,9 @@
+{
+  "name": "Sakina's Study Space",
+  "short_name": "Sakina Study",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf7f5",
+  "theme_color": "#f8edf1",
+  "icons": []
+}
