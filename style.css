@@ -28,3 +28,23 @@
   .muted{line-height:1.8}
   footer{padding-bottom:28px}
 }
+
+/* Robust compact header for phones and narrow browser windows */
+@media(max-width:950px){
+  header{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+  .brand{width:100%;align-items:center;min-width:0}
+  .brand>div:last-child{min-width:0;flex:1}
+  .brand h1{font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+  .brand p{font-size:12px;line-height:1.5}
+  .head-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:7px}
+  .head-actions .soft{width:100%;min-width:0;padding:10px 5px;font-size:12px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
+  .account-tools{display:none!important}
+  .welcome{margin-top:20px}
+}
+@media(max-width:480px){
+  .app{padding:14px 12px 20px}
+  .head-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand .logo{flex:0 0 42px;width:42px;height:42px}
+  .welcome{padding:18px;border-radius:18px}
+  .welcome h2{font-size:23px;line-height:1.4}
+}
