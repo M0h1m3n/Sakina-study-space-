@@ -1,8 +1,14 @@
 const subjects=[["Math","الرياضيات","📐"],["Physics","الفيزياء","⚛️"],["Chemistry","الكيمياء","🧪"],["Biology","الأحياء","🧬"],["Arabic","اللغة العربية","📚"],["English","اللغة الإنجليزية","✍️"],["Islamic Education","التربية الإسلامية","☾"]];
 const dict={en:{welcome:"WELCOME BACK",hello:"You've got this, Sakina.",welcomeText:"Small steps are still progress. Choose one thing and begin.",home:"Home",subjects:"Subjects",planner:"Planner",focus:"Focus",practice:"Practice",journal:"My journal",today:"Today's overview",tasks:"Study tasks",addTask:"Add task",taskPlaceholder:"What would you like to study?",subject:"Subject",due:"Due date",save:"Save",noTasks:"No tasks yet. Add one small goal to begin.",completed:"Completed",minutes:"Focus minutes",streak:"Study tasks done",quick:"A gentle reminder",reminder:"You do not have to do everything today. Just begin with one thing.",yourSubjects:"Your subjects",subjectHint:"Choose a subject to add a lesson or resource.",addLesson:"Add lesson",lessonName:"Lesson / lecture name",lessons:"Lessons",noLessons:"No lessons added yet.",plannerTitle:"Your study planner",focusTitle:"Focus room",focusHint:"Take a breath, choose a small goal, and focus.",start:"Start",pause:"Pause",reset:"Reset",work:"Focus",break:"Break",practiceTitle:"Practice corner",cards:"Flashcards",quiz:"Quick quiz",question:"Question",answer:"Answer",addCard:"Add flashcard",front:"Front / question",back:"Back / answer",show:"Show answer",next:"Next card",noCards:"No flashcards yet. Create your first one.",journalTitle:"A private space for your thoughts",journalHint:"This journal stays on this device and is not shared.",write:"Write whatever is on your mind...",saveNote:"Save entry",noEntries:"Your journal is waiting for your first entry.",delete:"Delete",all:"All",done:"Done",markDone:"Mark complete",todayDate:"Today",selectSubject:"Choose subject",quizStart:"Start a 5-question practice",check:"Check answer",score:"Your score",backHome:"Back home",privacy:"Private on this device",resources:"Study resources",upload:"Choose a file",openFile:"Open selected file",lessonSaved:"Lesson added",entrySaved:"Entry saved",taskSaved:"Task added",cardSaved:"Flashcard added",daily:"Daily progress",noSubject:"No subject selected",emptyQuiz:"Add flashcards with questions and answers to practise."},ar:{welcome:"أهلاً بعودتك",hello:"أنتِ قادرة يا سكينة.",welcomeText:"كل خطوة صغيرة تُعدّ تقدماً. اختاري شيئاً واحداً وابدئي.",home:"الرئيسية",subjects:"المواد",planner:"الجدول",focus:"التركيز",practice:"التدريب",journal:"يومياتي",today:"ملخص اليوم",tasks:"مهام الدراسة",addTask:"إضافة مهمة",taskPlaceholder:"ماذا تريدين أن تدرسي؟",subject:"المادة",due:"التاريخ",save:"حفظ",noTasks:"لا توجد مهام بعد. أضيفي هدفاً صغيراً للبدء.",completed:"مكتمل",minutes:"دقائق التركيز",streak:"مهام منجزة",quick:"تذكير لطيف",reminder:"ليس عليكِ إنجاز كل شيء اليوم. ابدئي بشيء واحد فقط.",yourSubjects:"موادك الدراسية",subjectHint:"اختاري مادة لإضافة درس أو مورد.",addLesson:"إضافة درس",lessonName:"اسم الدرس أو المحاضرة",lessons:"الدروس",noLessons:"لم تتم إضافة دروس بعد.",plannerTitle:"جدولك الدراسي",focusTitle:"مساحة التركيز",focusHint:"خذي نفساً، اختاري هدفاً صغيراً، وابدئي التركيز.",start:"ابدئي",pause:"إيقاف مؤقت",reset:"إعادة",work:"تركيز",break:"استراحة",practiceTitle:"ركن التدريب",cards:"بطاقات تعليمية",quiz:"اختبار سريع",question:"السؤال",answer:"الإجابة",addCard:"إضافة بطاقة",front:"الوجه / السؤال",back:"الخلف / الإجابة",show:"إظهار الإجابة",next:"البطاقة التالية",noCards:"لا توجد بطاقات بعد. أنشئي أول بطاقة.",journalTitle:"مساحة خاصة لأفكارك",journalHint:"تبقى هذه اليوميات على هذا الجهاز ولا تتم مشاركتها.",write:"اكتبي ما يدور في بالك...",saveNote:"حفظ المدخل",noEntries:"يومياتك بانتظار أول تدوينة.",delete:"حذف",all:"الكل",done:"مكتمل",markDone:"تحديد كمكتمل",todayDate:"اليوم",selectSubject:"اختاري المادة",quizStart:"ابدئي اختباراً من 5 أسئلة",check:"تحققي من الإجابة",score:"نتيجتك",backHome:"العودة للرئيسية",privacy:"خاص على هذا الجهاز",resources:"الموارد الدراسية",upload:"اختيار ملف",openFile:"فتح الملف المختار",lessonSaved:"تمت إضافة الدرس",entrySaved:"تم حفظ المدخل",taskSaved:"تمت إضافة المهمة",cardSaved:"تمت إضافة البطاقة",daily:"التقدم اليومي",noSubject:"لم يتم اختيار مادة",emptyQuiz:"أضيفي بطاقات بأسئلة وأجوبة لبدء التدريب."}};
 let lang=localStorage.lang||"en",tab="home",selected=0,showBack=false,seconds=1500,timer=null,breakMode=false;
-const state=JSON.parse(localStorage.sakina||'{"tasks":[],"lessons":{},"cards":[],"journal":[],"minutes":0}');
-const t=k=>dict[lang][k]||k,save=()=>localStorage.sakina=JSON.stringify(state),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EMPTY_STATE={tasks:[],lessons:{},cards:[],journal:[],minutes:0};
+let state={...EMPTY_STATE}, activeUserId=null, authMode="signin";
+const SUPABASE_URL="https://hayhxysangawezjmbotd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_vsZi9TT5otfUSeFTOyw1BQ_wtIRwpwM";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+function stateKey(){return activeUserId?"sakina:"+activeUserId:"sakina:guest"}
+function loadUserState(userId){activeUserId=userId;try{state=JSON.parse(localStorage.getItem(stateKey())||"null")||{...EMPTY_STATE}}catch{state={...EMPTY_STATE}}}
+const t=k=>dict[lang][k]||k,save=()=>localStorage.setItem(stateKey(),JSON.stringify(state)),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shell(){document.documentElement.lang=lang;document.body.classList.toggle("rtl",lang==="ar");document.body.classList.toggle("dark",localStorage.dark==="1");document.getElementById("langBtn").textContent=lang==="en"?"العربية":"English";document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));render()}
 function go(x){tab=x;shell()}
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.lang=lang;shell()};document.getElementById("themeBtn").onclick=()=>{localStorage.dark=localStorage.dark==="1"?"0":"1";shell()};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
@@ -22,4 +28,37 @@ function wireDetail(){let f=document.getElementById("lessonForm");f.onsubmit=e=>
 function wirePractice(){let form=document.getElementById("cardForm");if(form)form.onsubmit=e=>{e.preventDefault();let d=new FormData(form);state.cards.push({front:d.get("front"),back:d.get("back")});save();selected=state.cards.length-1;render();go("practice")};let flip=document.getElementById("flip");if(flip)flip.onclick=()=>{showBack=!showBack;document.getElementById("practiceArea").innerHTML=cardsView();wirePractice()};let next=document.getElementById("nextCard");if(next)next.onclick=()=>{selected=(selected+1)%state.cards.length;showBack=false;document.getElementById("practiceArea").innerHTML=cardsView();wirePractice()};let start=document.getElementById("quizStart");if(start)start.onclick=()=>{let pool=state.cards.slice(0,5);if(!pool.length)return;let idx=0,score=0;const draw=()=>{let x=pool[idx];document.getElementById("quizArea").innerHTML=`<p class="muted">${t("question")} ${idx+1}/${pool.length}</p><h3>${esc(x.front)}</h3><input id="quizAnswer" class="field" placeholder="${t("answer")}"><button class="btn" id="checkAnswer">${t("check")}</button>`;document.getElementById("checkAnswer").onclick=()=>{if(document.getElementById("quizAnswer").value.trim().toLowerCase()===x.back.trim().toLowerCase())score++;idx++;if(idx<pool.length)draw();else document.getElementById("quizArea").innerHTML=`<h3>${t("score")}: ${score}/${pool.length}</h3>`}};draw()}}
 function quizView(){return state.cards.length?`<p class="muted">${t("emptyQuiz")}</p><button class="btn" id="quizStart">${t("quizStart")}</button><div id="quizArea"></div>`:`<div class="empty">${t("emptyQuiz")}</div>`}
 function wireTimer(){let s=document.getElementById("start");if(!s)return;s.onclick=()=>{if(timer){clearInterval(timer);timer=null;s.textContent=t("start")}else{timer=setInterval(()=>{seconds--;let c=document.getElementById("clock");if(c)c.textContent=fmt(seconds);if(seconds<=0){clearInterval(timer);timer=null;if(!breakMode){state.minutes+=25;save()}seconds=breakMode?1500:300;let msg=document.getElementById("timerMsg");if(msg)msg.textContent=breakMode?t("work"):t("break");render()}},1000);s.textContent=t("pause")}};document.getElementById("reset").onclick=()=>{clearInterval(timer);timer=null;seconds=breakMode?300:1500;render()};document.getElementById("workMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=false;seconds=1500;render()};document.getElementById("breakMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=true;seconds=300;render()}}
-shell();
+initAuth();
+async function initAuth(){
+  const gate=document.getElementById("authGate"), app=document.getElementById("studyApp");
+  const form=document.getElementById("authForm"), toggle=document.getElementById("authToggle"), msg=document.getElementById("authMessage");
+  function showAuth(session){
+    const signedIn=!!session;
+    gate.hidden=signedIn; app.hidden=!signedIn;
+    if(signedIn){loadUserState(session.user.id);shell();}
+    else{activeUserId=null;state={...EMPTY_STATE};}
+  }
+  toggle.onclick=()=>{
+    authMode=authMode==="signin"?"signup":"signin";
+    document.getElementById("authSubmit").textContent=authMode==="signin"?"Sign in":"Create account";
+    toggle.textContent=authMode==="signin"?"Create a new account":"I already have an account";
+    document.getElementById("authIntro").textContent=authMode==="signin"?"Sign in to enter your study space":"Create your personal study account";
+    document.getElementById("authPassword").autocomplete=authMode==="signin"?"current-password":"new-password";
+    msg.textContent="";
+  };
+  form.onsubmit=async e=>{
+    e.preventDefault();msg.textContent="Please wait…";
+    const email=document.getElementById("authEmail").value.trim();
+    const password=document.getElementById("authPassword").value;
+    const result=authMode==="signin"
+      ? await supabaseClient.auth.signInWithPassword({email,password})
+      : await supabaseClient.auth.signUp({email,password});
+    if(result.error){msg.textContent=result.error.message;return;}
+    if(authMode==="signup"&&!result.data.session){msg.textContent="Account created. Check your email to confirm it, then sign in.";return;}
+    msg.textContent="";
+  };
+  document.getElementById("signOutBtn").onclick=async()=>{await supabaseClient.auth.signOut();};
+  const {data:{session}}=await supabaseClient.auth.getSession();
+  showAuth(session);
+  supabaseClient.auth.onAuthStateChange((_event,nextSession)=>showAuth(nextSession));
+}
