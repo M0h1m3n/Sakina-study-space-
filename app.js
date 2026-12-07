@@ -79,10 +79,12 @@ async function initAuth(){
     msg.textContent="";
   };
   document.getElementById("signOutBtn").onclick=async()=>{await supabaseClient.auth.signOut();};
-  document.getElementById("changeRoleBtn").onclick=()=>{
+  const openRolePicker=()=>{
     document.getElementById("studyApp").hidden=true;
     document.getElementById("roleGate").hidden=false;
   };
+  document.getElementById("changeRoleBtn").onclick=openRolePicker;
+  document.getElementById("changeRoleMobile").onclick=openRolePicker;
   const {data:{session}}=await supabaseClient.auth.getSession();
   showAuth(session);
   supabaseClient.auth.onAuthStateChange((_event,nextSession)=>showAuth(nextSession));
