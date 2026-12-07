@@ -12,3 +12,5 @@
 
 #roleGate .btn{display:block;width:100%;margin:12px 0}
 #nav[hidden]{display:none!important}
+
+.account-tools{display:flex;justify-content:flex-end;margin:0 0 12px}.account-tools button{font-size:13px}@media(max-width:720px){.account-tools{justify-content:stretch}.account-tools button{width:100%;padding:12px}}
