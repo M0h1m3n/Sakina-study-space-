@@ -9,3 +9,6 @@
 .auth-switch{background:transparent;color:var(--plum);padding:12px;font-size:13px}
 .auth-card small{display:block;color:var(--muted);font-size:11px;margin-top:10px}
 [hidden]{display:none!important}
+
+#roleGate .btn{display:block;width:100%;margin:12px 0}
+#nav[hidden]{display:none!important}
