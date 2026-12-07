@@ -2,14 +2,23 @@ const subjects=[["Math","الرياضيات","📐"],["Physics","الفيزيا�
 const dict={en:{welcome:"WELCOME BACK",hello:"You've got this, Sakina.",welcomeText:"Small steps are still progress. Choose one thing and begin.",home:"Home",subjects:"Subjects",planner:"Planner",focus:"Focus",practice:"Practice",journal:"My journal",today:"Today's overview",tasks:"Study tasks",addTask:"Add task",taskPlaceholder:"What would you like to study?",subject:"Subject",due:"Due date",save:"Save",noTasks:"No tasks yet. Add one small goal to begin.",completed:"Completed",minutes:"Focus minutes",streak:"Study tasks done",quick:"A gentle reminder",reminder:"You do not have to do everything today. Just begin with one thing.",yourSubjects:"Your subjects",subjectHint:"Choose a subject to add a lesson or resource.",addLesson:"Add lesson",lessonName:"Lesson / lecture name",lessons:"Lessons",noLessons:"No lessons added yet.",plannerTitle:"Your study planner",focusTitle:"Focus room",focusHint:"Take a breath, choose a small goal, and focus.",start:"Start",pause:"Pause",reset:"Reset",work:"Focus",break:"Break",practiceTitle:"Practice corner",cards:"Flashcards",quiz:"Quick quiz",question:"Question",answer:"Answer",addCard:"Add flashcard",front:"Front / question",back:"Back / answer",show:"Show answer",next:"Next card",noCards:"No flashcards yet. Create your first one.",journalTitle:"A private space for your thoughts",journalHint:"This journal stays on this device and is not shared.",write:"Write whatever is on your mind...",saveNote:"Save entry",noEntries:"Your journal is waiting for your first entry.",delete:"Delete",all:"All",done:"Done",markDone:"Mark complete",todayDate:"Today",selectSubject:"Choose subject",quizStart:"Start a 5-question practice",check:"Check answer",score:"Your score",backHome:"Back home",privacy:"Private on this device",resources:"Study resources",upload:"Choose a file",openFile:"Open selected file",lessonSaved:"Lesson added",entrySaved:"Entry saved",taskSaved:"Task added",cardSaved:"Flashcard added",daily:"Daily progress",noSubject:"No subject selected",emptyQuiz:"Add flashcards with questions and answers to practise."},ar:{welcome:"أهلاً بعودتك",hello:"أنتِ قادرة يا سكينة.",welcomeText:"كل خطوة صغيرة تُعدّ تقدماً. اختاري شيئاً واحداً وابدئي.",home:"الرئيسية",subjects:"المواد",planner:"الجدول",focus:"التركيز",practice:"التدريب",journal:"يومياتي",today:"ملخص اليوم",tasks:"مهام الدراسة",addTask:"إضافة مهمة",taskPlaceholder:"ماذا تريدين أن تدرسي؟",subject:"المادة",due:"التاريخ",save:"حفظ",noTasks:"لا توجد مهام بعد. أضيفي هدفاً صغيراً للبدء.",completed:"مكتمل",minutes:"دقائق التركيز",streak:"مهام منجزة",quick:"تذكير لطيف",reminder:"ليس عليكِ إنجاز كل شيء اليوم. ابدئي بشيء واحد فقط.",yourSubjects:"موادك الدراسية",subjectHint:"اختاري مادة لإضافة درس أو مورد.",addLesson:"إضافة درس",lessonName:"اسم الدرس أو المحاضرة",lessons:"الدروس",noLessons:"لم تتم إضافة دروس بعد.",plannerTitle:"جدولك الدراسي",focusTitle:"مساحة التركيز",focusHint:"خذي نفساً، اختاري هدفاً صغيراً، وابدئي التركيز.",start:"ابدئي",pause:"إيقاف مؤقت",reset:"إعادة",work:"تركيز",break:"استراحة",practiceTitle:"ركن التدريب",cards:"بطاقات تعليمية",quiz:"اختبار سريع",question:"السؤال",answer:"الإجابة",addCard:"إضافة بطاقة",front:"الوجه / السؤال",back:"الخلف / الإجابة",show:"إظهار الإجابة",next:"البطاقة التالية",noCards:"لا توجد بطاقات بعد. أنشئي أول بطاقة.",journalTitle:"مساحة خاصة لأفكارك",journalHint:"تبقى هذه اليوميات على هذا الجهاز ولا تتم مشاركتها.",write:"اكتبي ما يدور في بالك...",saveNote:"حفظ المدخل",noEntries:"يومياتك بانتظار أول تدوينة.",delete:"حذف",all:"الكل",done:"مكتمل",markDone:"تحديد كمكتمل",todayDate:"اليوم",selectSubject:"اختاري المادة",quizStart:"ابدئي اختباراً من 5 أسئلة",check:"تحققي من الإجابة",score:"نتيجتك",backHome:"العودة للرئيسية",privacy:"خاص على هذا الجهاز",resources:"الموارد الدراسية",upload:"اختيار ملف",openFile:"فتح الملف المختار",lessonSaved:"تمت إضافة الدرس",entrySaved:"تم حفظ المدخل",taskSaved:"تمت إضافة المهمة",cardSaved:"تمت إضافة البطاقة",daily:"التقدم اليومي",noSubject:"لم يتم اختيار مادة",emptyQuiz:"أضيفي بطاقات بأسئلة وأجوبة لبدء التدريب."}};
 let lang=localStorage.lang||"en",tab="home",selected=0,showBack=false,seconds=1500,timer=null,breakMode=false;
 const EMPTY_STATE={tasks:[],lessons:{},cards:[],journal:[],minutes:0};
-let state={...EMPTY_STATE}, activeUserId=null, authMode="signin";
+let state={...EMPTY_STATE}, activeUserId=null, authMode="signin", currentRole=null;
 const SUPABASE_URL="https://hayhxysangawezjmbotd.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_vsZi9TT5otfUSeFTOyw1BQ_wtIRwpwM";
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 function stateKey(){return activeUserId?"sakina:"+activeUserId:"sakina:guest"}
 function loadUserState(userId){activeUserId=userId;try{state=JSON.parse(localStorage.getItem(stateKey())||"null")||{...EMPTY_STATE}}catch{state={...EMPTY_STATE}}}
 const t=k=>dict[lang][k]||k,save=()=>localStorage.setItem(stateKey(),JSON.stringify(state)),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function shell(){document.documentElement.lang=lang;document.body.classList.toggle("rtl",lang==="ar");document.body.classList.toggle("dark",localStorage.dark==="1");document.getElementById("langBtn").textContent=lang==="en"?"العربية":"English";document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));render()}
+function shell(){document.documentElement.lang=lang;
+  const supporter=currentRole==="supporter";
+  document.querySelector(".welcome h2").textContent=supporter?"Welcome, supporter.":"You've got this, Sakina.";
+  document.querySelector(".welcome .eyebrow").textContent=supporter?"SUPPORTER SPACE":(lang==="ar"?"أهلاً بعودتك":"WELCOME BACK");
+  document.querySelector(".welcome p").textContent=supporter?"You can view only the study reports Sakina chooses to share.":"Small steps are still progress. Choose one thing and begin.";
+  document.querySelector("header h1").textContent=supporter?"Sakina's Study Space · Supporter":"Sakina's Study Space";
+  document.getElementById("nav").hidden=supporter;
+  document.querySelector("footer").innerHTML=supporter?"Supporter account · Shared reports only when Sakina approves ♡":"Made with care for Sakina <span>♡</span> <small>Your study data stays on this device.</small>";
+  if(supporter){document.getElementById("view").innerHTML='<section class="card"><h3>Supporter space</h3><p class="muted">Your account is now identified as a supporter. Sakina has not enabled report sharing yet, so no private study data or journal entries are visible here.</p><p class="muted">When report sharing is implemented, Sakina will approve exactly what you can see.</p></section>';return;}
+document.body.classList.toggle("rtl",lang==="ar");document.body.classList.toggle("dark",localStorage.dark==="1");document.getElementById("langBtn").textContent=lang==="en"?"العربية":"English";document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));render()}
 function go(x){tab=x;shell()}
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.lang=lang;shell()};document.getElementById("themeBtn").onclick=()=>{localStorage.dark=localStorage.dark==="1"?"0":"1";shell()};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){let v=document.getElementById("view");if(tab==="home")v.innerHTML=home();if(tab==="subjects")v.innerHTML=subjectsPage();if(tab==="planner")v.innerHTML=planner();if(tab==="focus")v.innerHTML=focusPage();if(tab==="practice")v.innerHTML=practice();if(tab==="journal")v.innerHTML=journal();wire()}
@@ -30,14 +39,26 @@ function quizView(){return state.cards.length?`<p class="muted">${t("emptyQuiz")
 function wireTimer(){let s=document.getElementById("start");if(!s)return;s.onclick=()=>{if(timer){clearInterval(timer);timer=null;s.textContent=t("start")}else{timer=setInterval(()=>{seconds--;let c=document.getElementById("clock");if(c)c.textContent=fmt(seconds);if(seconds<=0){clearInterval(timer);timer=null;if(!breakMode){state.minutes+=25;save()}seconds=breakMode?1500:300;let msg=document.getElementById("timerMsg");if(msg)msg.textContent=breakMode?t("work"):t("break");render()}},1000);s.textContent=t("pause")}};document.getElementById("reset").onclick=()=>{clearInterval(timer);timer=null;seconds=breakMode?300:1500;render()};document.getElementById("workMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=false;seconds=1500;render()};document.getElementById("breakMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=true;seconds=300;render()}}
 initAuth();
 async function initAuth(){
-  const gate=document.getElementById("authGate"), app=document.getElementById("studyApp");
+  const gate=document.getElementById("authGate"), app=document.getElementById("studyApp"), roleGate=document.getElementById("roleGate");
   const form=document.getElementById("authForm"), toggle=document.getElementById("authToggle"), msg=document.getElementById("authMessage");
-  function showAuth(session){
+  async function showAuth(session){
     const signedIn=!!session;
-    gate.hidden=signedIn; app.hidden=!signedIn;
-    if(signedIn){loadUserState(session.user.id);shell();}
-    else{activeUserId=null;state={...EMPTY_STATE};}
+    gate.hidden=signedIn; app.hidden=true; roleGate.hidden=true;
+    if(signedIn){
+      currentRole=session.user.user_metadata?.study_role||null;
+      if(!currentRole){roleGate.hidden=false;return;}
+      loadUserState(session.user.id);app.hidden=false; shell();
+    } else {activeUserId=null;currentRole=null;state={...EMPTY_STATE};}
   }
+  async function setRole(role){
+    msg.textContent="Saving account type…";
+    const {error}=await supabaseClient.auth.updateUser({data:{study_role:role}});
+    if(error){msg.textContent=error.message;return;}
+    const {data:{session}}=await supabaseClient.auth.getSession();
+    await showAuth(session);
+  }
+  document.getElementById("roleStudent").onclick=()=>setRole("student");
+  document.getElementById("roleSupporter").onclick=()=>setRole("supporter");
   toggle.onclick=()=>{
     authMode=authMode==="signin"?"signup":"signin";
     document.getElementById("authSubmit").textContent=authMode==="signin"?"Sign in":"Create account";
