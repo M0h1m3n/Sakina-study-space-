@@ -10,15 +10,20 @@ function stateKey(){return activeUserId?"sakina:"+activeUserId:"sakina:guest"}
 function loadUserState(userId){activeUserId=userId;try{state=JSON.parse(localStorage.getItem(stateKey())||"null")||{...EMPTY_STATE}}catch{state={...EMPTY_STATE}}}
 const t=k=>dict[lang][k]||k,save=()=>localStorage.setItem(stateKey(),JSON.stringify(state)),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function shell(){document.documentElement.lang=lang;
+  document.body.classList.toggle("rtl",lang==="ar");
+  document.body.classList.toggle("dark",localStorage.dark==="1");
+  document.getElementById("langBtn").textContent=lang==="en"?"العربية":"English";
   const supporter=currentRole==="supporter";
-  document.querySelector(".welcome h2").textContent=supporter?"Welcome, supporter.":"You've got this, Sakina.";
-  document.querySelector(".welcome .eyebrow").textContent=supporter?"SUPPORTER SPACE":(lang==="ar"?"أهلاً بعودتك":"WELCOME BACK");
-  document.querySelector(".welcome p").textContent=supporter?"You can view only the study reports Sakina chooses to share.":"Small steps are still progress. Choose one thing and begin.";
-  document.querySelector("header h1").textContent=supporter?"Sakina's Study Space · Supporter":"Sakina's Study Space";
+  document.querySelector(".welcome h2").textContent=supporter?(lang==="ar"?"أهلاً بك":"Welcome, supporter."):(lang==="ar"?"أنتِ قادرة يا سكينة.":"You've got this, Sakina.");
+  document.querySelector(".welcome .eyebrow").textContent=supporter?(lang==="ar"?"مساحة الداعم":"SUPPORTER SPACE"):(lang==="ar"?"أهلاً بعودتك":"WELCOME BACK");
+  document.querySelector(".welcome p").textContent=supporter?(lang==="ar"?"يمكنك رؤية تقارير الدراسة التي تختار سكينة مشاركتها فقط.":"You can view only the study reports Sakina chooses to share."):(lang==="ar"?"كل خطوة صغيرة تُعدّ تقدماً. اختاري شيئاً واحداً وابدئي.":"Small steps are still progress. Choose one thing and begin.");
+  document.querySelector("header h1").textContent=supporter?(lang==="ar"?"مساحة سكينة الدراسية · الداعم":"Sakina's Study Space · Supporter"):"Sakina's Study Space";
   document.getElementById("nav").hidden=supporter;
-  document.querySelector("footer").innerHTML=supporter?"Supporter account · Shared reports only when Sakina approves ♡":"Made with care for Sakina <span>♡</span> <small>Your study data stays on this device.</small>";
-  if(supporter){document.getElementById("view").innerHTML='<section class="card"><h3>Supporter space</h3><p class="muted">Your account is now identified as a supporter. Sakina has not enabled report sharing yet, so no private study data or journal entries are visible here.</p><p class="muted">When report sharing is implemented, Sakina will approve exactly what you can see.</p></section>';return;}
-document.body.classList.toggle("rtl",lang==="ar");document.body.classList.toggle("dark",localStorage.dark==="1");document.getElementById("langBtn").textContent=lang==="en"?"العربية":"English";document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));render()}
+  document.querySelector("footer").innerHTML=supporter?(lang==="ar"?"حساب الداعم · التقارير المشتركة بعد موافقة سكينة فقط ♡":"Supporter account · Shared reports only when Sakina approves ♡"):"Made with care for Sakina <span>♡</span> <small>Your study data stays on this device.</small>";
+  if(supporter){document.getElementById("view").innerHTML=lang==="ar"?'<section class="card"><h3>مساحة الداعم</h3><p class="muted">لم تفعّل سكينة مشاركة التقارير بعد، لذلك لا تظهر هنا بيانات الدراسة الخاصة أو اليوميات.</p><p class="muted">عند إضافة المشاركة، ستوافق سكينة على ما يمكنك رؤيته بالتحديد.</p></section>':'<section class="card"><h3>Supporter space</h3><p class="muted">Your account is now identified as a supporter. Sakina has not enabled report sharing yet, so no private study data or journal entries are visible here.</p><p class="muted">When report sharing is implemented, Sakina will approve exactly what you can see.</p></section>';return;}
+  document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
+  render()}
 function go(x){tab=x;shell()}
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.lang=lang;shell()};document.getElementById("themeBtn").onclick=()=>{localStorage.dark=localStorage.dark==="1"?"0":"1";shell()};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){let v=document.getElementById("view");if(tab==="home")v.innerHTML=home();if(tab==="subjects")v.innerHTML=subjectsPage();if(tab==="planner")v.innerHTML=planner();if(tab==="focus")v.innerHTML=focusPage();if(tab==="practice")v.innerHTML=practice();if(tab==="journal")v.innerHTML=journal();wire()}
