@@ -80,7 +80,7 @@ async function initAuth(){
     const password=document.getElementById("authPassword").value;
     const result=authMode==="signin"
       ? await supabaseClient.auth.signInWithPassword({email,password})
-      : await supabaseClient.auth.signUp({email,password});
+      : await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:"https://m0h1m3n.github.io/Sakina-study-space-/"}});
     if(result.error){msg.textContent=result.error.message;return;}
     if(authMode==="signup"&&!result.data.session){msg.textContent="Account created. Check your email to confirm it, then sign in.";return;}
     msg.textContent="";
