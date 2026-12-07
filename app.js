@@ -79,6 +79,10 @@ async function initAuth(){
     msg.textContent="";
   };
   document.getElementById("signOutBtn").onclick=async()=>{await supabaseClient.auth.signOut();};
+  document.getElementById("changeRoleBtn").onclick=()=>{
+    document.getElementById("studyApp").hidden=true;
+    document.getElementById("roleGate").hidden=false;
+  };
   const {data:{session}}=await supabaseClient.auth.getSession();
   showAuth(session);
   supabaseClient.auth.onAuthStateChange((_event,nextSession)=>showAuth(nextSession));
