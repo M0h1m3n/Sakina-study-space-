@@ -14,3 +14,17 @@
 #nav[hidden]{display:none!important}
 
 .account-tools{display:flex;justify-content:flex-end;margin:0 0 12px}.account-tools button{font-size:13px}@media(max-width:720px){.account-tools{justify-content:stretch}.account-tools button{width:100%;padding:12px}}
+
+/* Mobile layout refinements */
+@media(max-width:720px){
+  header{flex-direction:column;align-items:stretch;gap:14px}
+  .brand{width:100%;min-width:0;justify-content:flex-start}
+  .brand>div:last-child{min-width:0}
+  .head-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+  .head-actions .soft{min-width:0;width:100%;padding:11px 8px;white-space:normal;line-height:1.35;text-align:center}
+  .account-tools{display:none}
+  .welcome{width:100%;margin-top:20px}
+  .card{min-width:0;overflow-wrap:anywhere}
+  .muted{line-height:1.8}
+  footer{padding-bottom:28px}
+}
