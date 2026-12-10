@@ -3,7 +3,7 @@ function C(){return window.sakinaSharingContext&&window.sakinaSharingContext()}
 function T(a,b){return document.documentElement.lang==="ar"?a:b}
 function E(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function pack(s){return {tasks:s.tasks||[],lessons:s.lessons||{},cards:s.cards||[],quizResults:s.quizResults||[],minutes:Number(s.minutes)||0}}
-function dayOf(x){var v=x.date||x.createdAt||x.created_at||"";if(!v)return "undated";var d=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:"undated"}
+function dayOf(x){var v=x.dateEstimated?(x.createdAt||x.created_at):(x.date||x.createdAt||x.created_at)||"";if(!v)return "undated";var d=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:"undated"}
 function dayLabel(k){if(k==="undated")return T("سجلات قديمة بلا تاريخ محفوظ","Older records without a saved date");var p=k.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(document.documentElement.lang==="ar"?"ar":"en",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
 window.ensureSakinaAutoLink=async function(){
  var c=C();if(!c||!c.userId)return false;
