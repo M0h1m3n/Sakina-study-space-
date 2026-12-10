@@ -26,7 +26,7 @@ function shell(){document.documentElement.lang=lang;
   if(supporter){window.renderSakinaSupporter?.();return;}
   document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
-  render()}
+  render();window.renderSakinaStudentPanel?.()}
 function go(x){tab=x;shell()}
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.lang=lang;shell()};document.getElementById("themeBtn").onclick=()=>{localStorage.dark=localStorage.dark==="1"?"0":"1";shell()};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){let v=document.getElementById("view");if(tab==="home")v.innerHTML=home();if(tab==="subjects")v.innerHTML=subjectsPage();if(tab==="planner")v.innerHTML=planner();if(tab==="focus")v.innerHTML=focusPage();if(tab==="practice")v.innerHTML=practice();if(tab==="journal")v.innerHTML=journal();wire();}
