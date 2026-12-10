@@ -26,7 +26,7 @@ function shell(){document.documentElement.lang=lang;
   if(supporter){window.renderSakinaSupporter?.();return;}
   document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
-  render();window.renderSakinaStudentPanel?.()}
+  render()}
 function go(x){tab=x;shell()}
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en";localStorage.lang=lang;shell()};document.getElementById("themeBtn").onclick=()=>{localStorage.dark=localStorage.dark==="1"?"0":"1";shell()};document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){let v=document.getElementById("view");if(tab==="home")v.innerHTML=home();if(tab==="subjects")v.innerHTML=subjectsPage();if(tab==="planner")v.innerHTML=planner();if(tab==="focus")v.innerHTML=focusPage();if(tab==="practice")v.innerHTML=practice();if(tab==="journal")v.innerHTML=journal();wire();}
@@ -64,7 +64,7 @@ async function initAuth(){
     if(signedIn){
       currentRole=session.user.user_metadata?.study_role||null;
       if(!currentRole){roleGate.hidden=false;return;}
-      loadUserState(session.user.id);app.hidden=false;await window.loadSakinaCloudProgress?.();shell();
+      loadUserState(session.user.id);app.hidden=false;await window.ensureSakinaAutoLink?.();await window.loadSakinaCloudProgress?.();shell();
     } else {activeUserId=null;currentRole=null;state={...EMPTY_STATE};}
   }
   async function setRole(role){
