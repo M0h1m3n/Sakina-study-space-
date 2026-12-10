@@ -19,10 +19,10 @@ function shell(){document.documentElement.lang=lang;
   const supporter=currentRole==="supporter";
   document.querySelector(".welcome h2").textContent=supporter?(lang==="ar"?"أهلاً بك":"Welcome, supporter."):(lang==="ar"?"أنتِ قادرة يا سكينة.":"You've got this, Sakina.");
   document.querySelector(".welcome .eyebrow").textContent=supporter?(lang==="ar"?"مساحة الداعم":"SUPPORTER SPACE"):(lang==="ar"?"أهلاً بعودتك":"WELCOME BACK");
-  document.querySelector(".welcome p").textContent=supporter?(lang==="ar"?"يمكنك رؤية تقارير الدراسة التي تختار سكينة مشاركتها فقط.":"You can view only the study reports Sakina chooses to share."):(lang==="ar"?"كل خطوة صغيرة تُعدّ تقدماً. اختاري شيئاً واحداً وابدئي.":"Small steps are still progress. Choose one thing and begin.");
+  document.querySelector(".welcome p").textContent=supporter?(lang==="ar"?"تتم مشاركة تقدم الدراسة تلقائياً بين الحسابين، وتبقى اليوميات خاصة.":"Study progress syncs automatically between both accounts. The journal stays private."):(lang==="ar"?"كل خطوة صغيرة تُعدّ تقدماً. اختاري شيئاً واحداً وابدئي.":"Small steps are still progress. Choose one thing and begin.");
   document.querySelector("header h1").textContent=supporter?(lang==="ar"?"مساحة سكينة الدراسية · الداعم":"Sakina's Study Space · Supporter"):"Sakina's Study Space";
   document.getElementById("nav").hidden=supporter;
-  document.querySelector("footer").innerHTML=supporter?(lang==="ar"?"حساب الداعم · التقارير المشتركة بعد موافقة سكينة فقط ♡":"Supporter account · Shared reports only when Sakina approves ♡"):"Made with care for Sakina <span>♡</span> <small>Your study data stays on this device.</small>";
+  document.querySelector("footer").innerHTML=supporter?(lang==="ar"?"حساب الداعم · مزامنة تلقائية للتقدم الدراسي، واليوميات خاصة ♡":"Supporter account · Automatic study progress sync; journal stays private ♡"):"Made with care for Sakina <span>♡</span> <small>Your study data stays on this device.</small>";
   if(supporter){window.renderSakinaSupporter?.();return;}
   document.querySelectorAll("[data-i]").forEach(x=>x.textContent=t(x.dataset.i));
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab));
