@@ -6,8 +6,8 @@ function pack(s){return {tasks:s.tasks||[],lessons:s.lessons||{},cards:s.cards||
 window.ensureSakinaAutoLink=async function(){
  var c=C();if(!c||!c.userId)return false;
  var r=await c.client.rpc("ensure_sakina_auto_link");
- if(r.error){console.error("Automatic account linking:",r.error.message);return false}
- return true;
+ if(r.error){window.sakinaLinkError=r.error.message;console.error("Automatic account linking:",r.error.message);return false}
+ window.sakinaLinkError=null;return true;
 };
 window.syncSakinaStudyProgress=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
@@ -24,6 +24,7 @@ window.renderSakinaSupporter=async function(){
  var c=C(),v=document.getElementById("view");if(!c||!c.userId||!v)return;
  v.innerHTML="<section class='card'><h3>"+T("تقارير سكينة الدراسية","Sakina's study reports")+"</h3><p class='muted'>"+T("تتم مزامنة بيانات الدراسة تلقائياً بين الحسابين. اليوميات خاصة ولا تتم مشاركتها.","Study data syncs automatically between the two accounts. The journal remains private and is never shared.")+"</p><div id='sakinaSharedReports' class='muted'>"+T("جارٍ تحميل التقارير…","Loading reports…")+"</div></section>";
  await window.ensureSakinaAutoLink();
+ if(window.sakinaLinkError){var status=document.getElementById("sakinaSharedReports");if(status)status.textContent=T("تعذر إكمال الربط التلقائي: ","Automatic linking failed: ")+window.sakinaLinkError;return;}
  await window.loadSakinaSharedReports();
 };
 window.loadSakinaSharedReports=async function(){
