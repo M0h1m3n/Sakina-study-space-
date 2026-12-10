@@ -48,11 +48,17 @@ function wireTimer(){
   const s=document.getElementById("start");if(!s)return;
   const pushBtn=document.getElementById("enablePush");
   if(pushBtn)pushBtn.onclick=()=>{const msg=document.getElementById("pushMsg");if(!window.OneSignalDeferred){if(msg)msg.textContent=lang==="ar"?"خدمة الإشعارات لم تجهز بعد":"Notification service is still loading";return;}window.OneSignalDeferred.push(async OneSignal=>{try{await OneSignal.Slidedown.promptPush();if(msg)msg.textContent=lang==="ar"?"تم فتح طلب تفعيل الإشعارات":"Notification permission prompt opened";}catch(e){if(msg)msg.textContent=String(e.message||e)}})};
+  const timerKey=()=>"sakinaTimer:"+ (activeUserId||"guest");
+  const saveTimer=(running,endsAt=null)=>localStorage.setItem(timerKey(),JSON.stringify({running,endsAt,seconds,breakMode}));
   const tick=()=>{const c=document.getElementById("clock");if(c)c.textContent=fmt(seconds);};
-  s.onclick=()=>{if(timer){clearInterval(timer);timer=null;s.textContent=t("start")}else{timer=setInterval(()=>{seconds=Math.max(0,seconds-1);tick();if(seconds<=0){clearInterval(timer);timer=null;if(!breakMode){state.minutes+=25;save()}breakMode=!breakMode;seconds=breakMode?300:1500;const msg=document.getElementById("timerMsg");if(msg)msg.textContent=lang==="ar"?"انتهت الجلسة":"Session complete";if("Notification" in window&&Notification.permission==="granted"){new Notification(lang==="ar"?"انتهى وقت التركيز":"Focus session complete",{body:lang==="ar"?"أحسنتِ يا سكينة، خذي استراحة قصيرة ♡":"Well done, Sakina. Take a short break ♡"});}render()}},1000);s.textContent=t("pause")}};
-  document.getElementById("reset").onclick=()=>{clearInterval(timer);timer=null;seconds=breakMode?300:1500;render()};
-  document.getElementById("workMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=false;seconds=1500;render()};
-  document.getElementById("breakMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=true;seconds=300;render()};
+  const finish=()=>{clearInterval(timer);timer=null;if(!breakMode){state.minutes=(Number(state.minutes)||0)+25;save();breakMode=true;seconds=300;}else{breakMode=false;seconds=1500;}saveTimer(false);const msg=document.getElementById("timerMsg");if(msg)msg.textContent=lang==="ar"?"انتهت الجلسة":"Session complete";if("Notification" in window&&Notification.permission==="granted"){new Notification(lang==="ar"?"انتهى وقت التركيز":"Focus session complete",{body:lang==="ar"?"أحسنتِ يا سكينة، خذي استراحة قصيرة ♡":"Well done, Sakina. Take a short break ♡"});}render();};
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(timerKey())||"null")}catch{}
+  if(saved){breakMode=!!saved.breakMode;seconds=Math.max(0,Number(saved.seconds)||1500);if(saved.running&&saved.endsAt){seconds=Math.max(0,Math.ceil((saved.endsAt-Date.now())/1000));if(seconds===0){finish();return;}timer=setInterval(()=>{seconds=Math.max(0,Math.ceil((saved.endsAt-Date.now())/1000));tick();if(seconds<=0)finish()},250);s.textContent=t("pause");}}
+  tick();
+  s.onclick=()=>{if(timer){clearInterval(timer);timer=null;saveTimer(false);s.textContent=t("start")}else{const endsAt=Date.now()+seconds*1000;saveTimer(true,endsAt);timer=setInterval(()=>{seconds=Math.max(0,Math.ceil((endsAt-Date.now())/1000));tick();if(seconds<=0)finish()},250);s.textContent=t("pause")}};
+  document.getElementById("reset").onclick=()=>{clearInterval(timer);timer=null;seconds=breakMode?300:1500;saveTimer(false);render()};
+  document.getElementById("workMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=false;seconds=1500;saveTimer(false);render()};
+  document.getElementById("breakMode").onclick=()=>{clearInterval(timer);timer=null;breakMode=true;seconds=300;saveTimer(false);render()};
 }
 initAuth();
 async function initAuth(){
