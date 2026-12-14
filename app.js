@@ -82,6 +82,9 @@ async function initAuth(){
   }
   document.getElementById("roleStudent").onclick=()=>setRole("student");
   document.getElementById("roleSupporter").onclick=()=>setRole("supporter");
+  const forgot=document.getElementById("forgotPassword"),recoveryPanel=document.getElementById("recoveryPanel");
+  forgot.onclick=async()=>{const email=document.getElementById("authEmail").value.trim();if(!email){msg.textContent="Enter your email address first.";document.getElementById("authEmail").focus();return;}msg.textContent="Sending password reset email…";const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://m0h1m3n.github.io/Sakina-study-space-/"});msg.textContent=error?error.message:"If this email has an account, a password reset link has been sent. Check your inbox and spam folder.";};
+  document.getElementById("saveRecoveryPassword").onclick=async()=>{const password=document.getElementById("recoveryPassword").value;if(password.length<6){msg.textContent="Password must be at least 6 characters.";return;}msg.textContent="Updating password…";const {error}=await supabaseClient.auth.updateUser({password});if(error){msg.textContent=error.message;return;}recoveryPanel.hidden=true;msg.textContent="Password updated successfully. You can now sign in with your new password.";};
   toggle.onclick=()=>{
     authMode=authMode==="signin"?"signup":"signin";
     document.getElementById("authSubmit").textContent=authMode==="signin"?"Sign in":"Create account";
@@ -110,5 +113,5 @@ async function initAuth(){
   document.getElementById("changeRoleMobile").onclick=openRolePicker;
   const {data:{session}}=await supabaseClient.auth.getSession();
   showAuth(session);
-  supabaseClient.auth.onAuthStateChange((_event,nextSession)=>{setTimeout(()=>{void showAuth(nextSession)},0)});
+  supabaseClient.auth.onAuthStateChange((event,nextSession)=>{if(event==="PASSWORD_RECOVERY"){gate.hidden=false;app.hidden=true;roleGate.hidden=true;recoveryPanel.hidden=false;document.getElementById("authIntro").textContent="Choose a new password";msg.textContent="Enter your new password below.";}else{setTimeout(()=>{void showAuth(nextSession)},0);}});
 }
