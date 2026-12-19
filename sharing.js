@@ -1,8 +1,9 @@
 (function(){
+var lastSeenAt=null,presenceTimer=null;
 function C(){return window.sakinaSharingContext&&window.sakinaSharingContext()}
 function T(a,b){return document.documentElement.lang==="ar"?a:b}
 function E(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function pack(s){return {tasks:s.tasks||[],lessons:s.lessons||{},cards:s.cards||[],journal:s.journal||[],quizResults:s.quizResults||[],minutes:Number(s.minutes)||0}}
+function pack(s){return {tasks:s.tasks||[],lessons:s.lessons||{},cards:s.cards||[],journal:s.journal||[],quizResults:s.quizResults||[],minutes:Number(s.minutes)||0,lastSeenAt:lastSeenAt}}
 function savedDateLabel(value){if(!value)return "";var d=new Date(value);if(!Number.isNaN(d.getTime())&&/^\d{4}-\d{2}-\d{2}T/.test(String(value)))return d.toLocaleString(document.documentElement.lang==="ar"?"ar":"en",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Baghdad"});return String(value)}
 function dayOf(x){var v=x.dateEstimated?(x.createdAt||x.created_at):(x.date||x.createdAt||x.created_at)||"";if(!v)return "undated";var d=String(v).slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)?d:"undated"}
 function dayLabel(k){if(k==="undated")return T("سجلات قديمة بلا تاريخ محفوظ","Older records without a saved date");var p=k.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)).toLocaleDateString(document.documentElement.lang==="ar"?"ar":"en",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Baghdad"})}
@@ -11,6 +12,13 @@ window.ensureSakinaAutoLink=async function(){
  var r=await c.client.rpc("ensure_sakina_auto_link");
  if(r.error){window.sakinaLinkError=r.error.message;console.error("Automatic account linking:",r.error.message);return false}
  window.sakinaLinkError=null;return true;
+};
+window.markSakinaLastSeen=async function(){
+ var c=C();if(!c||!c.userId||c.role!=="student")return;
+ lastSeenAt=new Date().toISOString();
+ var r=await c.client.from("study_progress").upsert({student_id:c.userId,data:pack(c.state),updated_at:lastSeenAt},{onConflict:"student_id"});
+ if(r.error)console.error("Last-seen update:",r.error.message);
+ if(!presenceTimer)presenceTimer=setInterval(function(){if(document.visibilityState==="visible")void window.markSakinaLastSeen()},60000);
 };
 window.syncSakinaStudyProgress=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
@@ -44,7 +52,7 @@ window.loadSakinaSharedReports=async function(){
   var keys=Object.keys(groups).sort(function(a,b){return a==="undated"?1:b==="undated"?-1:b.localeCompare(a)});
   var daily=keys.map(function(k){var list=groups[k],n=list.filter(function(x){return x.done}).length;return "<section class='card' style='margin:14px 0;padding:16px'><h4>"+E(dayLabel(k))+"</h4><p class='muted'>"+n+"/"+list.length+" "+T("مهام منجزة","tasks completed")+"</p>"+list.map(function(x){return "<div class='task'><span>"+E(x.title)+"</span><small>"+(x.done?T("مكتملة","Completed"):T("غير مكتملة","Pending"))+"</small></div>"}).join("")+"</section>"}).join("");
   var ls=Object.entries(lessons).map(function(x){return "<p class='muted'><strong>"+E(x[0])+"</strong>: "+(Array.isArray(x[1])?x[1].map(E).join("، "):"")+"</p>"}).join("");
-  return "<h4>"+T("ملخص التقدم","Progress summary")+"</h4><div class='stats'><div class='stat'><strong>"+done+"/"+tasks.length+"</strong><span>"+T("المهام المنجزة","Tasks completed")+"</span></div><div class='stat'><strong>"+(Number(d.minutes)||0)+"</strong><span>"+T("دقائق التركيز","Focus minutes")+"</span></div><div class='stat'><strong>"+Object.values(lessons).reduce(function(n,a){return n+(Array.isArray(a)?a.length:0)},0)+"</strong><span>"+T("الدروس","Lessons")+"</span></div><div class='stat'><strong>"+cards.length+"</strong><span>"+T("البطاقات","Flashcards")+"</span></div></div><h4>"+T("المهام حسب اليوم","Tasks by day")+"</h4>"+(daily||"—")+"<h4>"+T("الدروس (لا يتوفر تاريخ إضافتها في السجلات القديمة)","Lessons (dates were not saved in older records)")+"</h4>"+(ls||"—")+"<h4>"+T("البطاقات التعليمية","Flashcards")+"</h4>"+(cards.map(function(x){return "<div class='task'><span>"+E(x.front)+"</span><small>"+E(x.back)+"</small></div>"}).join("")||"—")+"<h4>"+T("نتائج الاختبارات","Quiz results")+"</h4>"+(quizzes.map(function(x){return "<div class='task'><span>"+E(savedDateLabel(x.date))+"</span><small>"+x.score+"/"+x.total+"</small></div>"}).join("")||T("لا توجد نتائج محفوظة بعد.","No saved quiz results yet."))+"<h4>"+T("اليوميات المشتركة تلقائياً","Journal entries shared automatically")+"</h4>"+(journal.slice().reverse().map(function(x){return "<div class='task'><div><small>"+E(savedDateLabel(x.date))+"</small><p>"+E(x.body)+"</p></div></div>"}).join("")||T("لا توجد تدوينات بعد.","No journal entries yet."))+"<p class='muted'>"+T("آخر تحديث: ","Last updated: ")+savedDateLabel(row.updated_at)+"</p>";
+  return "<h4>"+T("ملخص التقدم","Progress summary")+"</h4><div class='stats'><div class='stat'><strong>"+done+"/"+tasks.length+"</strong><span>"+T("المهام المنجزة","Tasks completed")+"</span></div><div class='stat'><strong>"+(Number(d.minutes)||0)+"</strong><span>"+T("دقائق التركيز","Focus minutes")+"</span></div><div class='stat'><strong>"+Object.values(lessons).reduce(function(n,a){return n+(Array.isArray(a)?a.length:0)},0)+"</strong><span>"+T("الدروس","Lessons")+"</span></div><div class='stat'><strong>"+cards.length+"</strong><span>"+T("البطاقات","Flashcards")+"</span></div></div><h4>"+T("المهام حسب اليوم","Tasks by day")+"</h4>"+(daily||"—")+"<h4>"+T("الدروس (لا يتوفر تاريخ إضافتها في السجلات القديمة)","Lessons (dates were not saved in older records)")+"</h4>"+(ls||"—")+"<h4>"+T("البطاقات التعليمية","Flashcards")+"</h4>"+(cards.map(function(x){return "<div class='task'><span>"+E(x.front)+"</span><small>"+E(x.back)+"</small></div>"}).join("")||"—")+"<h4>"+T("نتائج الاختبارات","Quiz results")+"</h4>"+(quizzes.map(function(x){return "<div class='task'><span>"+E(savedDateLabel(x.date))+"</span><small>"+x.score+"/"+x.total+"</small></div>"}).join("")||T("لا توجد نتائج محفوظة بعد.","No saved quiz results yet."))+"<h4>"+T("اليوميات المشتركة تلقائياً","Journal entries shared automatically")+"</h4>"+(journal.slice().reverse().map(function(x){return "<div class='task'><div><small>"+E(savedDateLabel(x.date))+"</small><p>"+E(x.body)+"</p></div></div>"}).join("")||T("لا توجد تدوينات بعد.","No journal entries yet."))+"<p class='muted'>"+T("آخر ظهور لسكينة: ","Sakina was last seen: ")+savedDateLabel(d.lastSeenAt||row.updated_at)+"</p>";
  }).join("");
 };
 })();
