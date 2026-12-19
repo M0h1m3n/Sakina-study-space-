@@ -75,7 +75,7 @@ function addStudentNav(){
  var oldJournal=nav.querySelector('[data-tab="journal"]');if(oldJournal)oldJournal.onclick=()=>renderPage("journal");
 }
 window.renderSakinaSupporter=async function(){var v=document.getElementById("view");if(!v)return;await loadPair();if(!pair){v.innerHTML=pairNotice();return}await renderPage(activePage==="reports"?"reports":activePage)};
-if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addStudentNav);else addStudentNav();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(addStudentNav,0)});else setTimeout(addStudentNav,0);
 var mo=new MutationObserver(function(){var c=ctx();if(c&&c.role==="student")addStudentNav()});
 mo.observe(document.getElementById("nav")||document.body,{childList:true});
 })();
