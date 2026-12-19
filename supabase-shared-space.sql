@@ -4,6 +4,9 @@
 
 drop function if exists public.ensure_sakina_auto_link();
 
+-- Revoke any previously automatic link so the student explicitly reconnects once.
+update public.study_links set status='pending' where status='approved';
+
 create table if not exists public.shared_messages (
   id uuid primary key default gen_random_uuid(),
   student_id uuid not null references auth.users(id) on delete cascade,
@@ -105,12 +108,15 @@ as $$
 declare
   v_student uuid := auth.uid();
   v_supporter uuid;
+  v_role text;
 begin
   if v_student is null then raise exception 'You must be signed in'; end if;
+  select coalesce(u.raw_user_meta_data->>'study_role','') into v_role from auth.users u where u.id=v_student;
+  if v_role <> 'student' then raise exception 'Only the student account can approve the shared space'; end if;
   if lower(coalesce((select u.email from auth.users u where u.id=v_student),'')) = lower(trim(p_supporter_email)) then
     raise exception 'You cannot link your account to itself';
   end if;
-  select u.id into v_supporter from auth.users u where lower(u.email)=lower(trim(p_supporter_email)) limit 1;
+  select u.id into v_supporter from auth.users u where lower(u.email)=lower(trim(p_supporter_email)) and u.raw_user_meta_data->>'study_role'='supporter' limit 1;
   if v_supporter is null then raise exception 'No account found for that email. The supporter must create an account first.'; end if;
   insert into public.study_links(student_id,supporter_id,status)
   values(v_student,v_supporter,'approved')
