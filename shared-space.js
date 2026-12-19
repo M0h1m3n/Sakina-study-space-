@@ -7,6 +7,15 @@ function tr(a,b){return ar()?a:b}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function stamp(v){return v?new Date(v).toLocaleString(ar()?"ar":"en",{dateStyle:"medium",timeStyle:"short"}):""}
 function stopRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}}
+async function migrateOldJournal(c,p){
+ if(!p||c.role!=="student"||!Array.isArray(c.state.journal)||!c.state.journal.length)return;
+ var key="sakina_shared_journal_migrated:"+c.userId;
+ if(localStorage.getItem(key)==="1")return;
+ var rows=c.state.journal.filter(x=>x&&x.body).map(x=>({student_id:p.student_id,supporter_id:p.supporter_id,author_id:c.userId,body:(x.body||""),created_at:x.date||new Date().toISOString()}));
+ if(!rows.length){localStorage.setItem(key,"1");return}
+ var r=await c.client.from("shared_journal_entries").insert(rows);
+ if(!r.error)localStorage.setItem(key,"1");else console.error("Journal migration:",r.error.message);
+}
 async function loadPair(){
  var c=ctx(); if(!c||!c.userId)return null;
  var q=c.role==="student"
@@ -14,7 +23,7 @@ async function loadPair(){
   : c.client.from("study_links").select("student_id,supporter_id,status").eq("supporter_id",c.userId).eq("status","approved").limit(1);
  var r=await q;
  if(r.error){console.error("Shared space link:",r.error.message);pair=null;return null}
- pair=r.data&&r.data[0]?r.data[0]:null;return pair;
+ pair=r.data&&r.data[0]?r.data[0]:null;if(pair)await migrateOldJournal(c,pair);return pair;
 }
 window.ensureSakinaAutoLink=async function(){await loadPair();window.sakinaLinkError=null;return !!pair};
 function pairNotice(){
