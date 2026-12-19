@@ -9,9 +9,10 @@ function dayOf(x){var v=x.dateEstimated?(x.createdAt||x.created_at):(x.date||x.c
 function dayLabel(k){if(k==="undated")return T("سجلات قديمة بلا تاريخ محفوظ","Older records without a saved date");var p=k.split("-");return new Date(Date.UTC(+p[0],+p[1]-1,+p[2],12)).toLocaleDateString(document.documentElement.lang==="ar"?"ar":"en",{weekday:"long",year:"numeric",month:"long",day:"numeric",timeZone:"Asia/Baghdad"})}
 window.ensureSakinaAutoLink=async function(){
  var c=C();if(!c||!c.userId)return false;
- var r=await c.client.rpc("ensure_sakina_auto_link");
- if(r.error){window.sakinaLinkError=r.error.message;console.error("Automatic account linking:",r.error.message);return false}
- window.sakinaLinkError=null;return true;
+ var q=c.role==="student"?c.client.from("study_links").select("student_id").eq("student_id",c.userId).eq("status","approved").limit(1):c.client.from("study_links").select("student_id").eq("supporter_id",c.userId).eq("status","approved").limit(1);
+ var r=await q;
+ if(r.error){window.sakinaLinkError=r.error.message;console.error("Shared space link:",r.error.message);return false}
+ window.sakinaLinkError=null;return !!(r.data&&r.data.length);
 };
 window.markSakinaLastSeen=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
