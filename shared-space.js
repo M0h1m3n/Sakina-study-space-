@@ -47,7 +47,7 @@ async function renderPage(page){
  var c=ctx(),v=document.getElementById("view");if(!c||!v)return;
  if(!pair)await loadPair();
  if(!pair){v.innerHTML=pairNotice();bindLink();return}
- if(page==="reports"&&c.role==="supporter"){if(oldSupporterRender)oldSupporterRender();return}
+ if(page==="reports"&&c.role==="supporter"&&oldSupporterRender){await oldSupporterRender();var reportHtml=v.innerHTML;v.innerHTML=toolbar(false);var reportBox=document.getElementById("sharedSpaceContent");reportBox.innerHTML=reportHtml;document.querySelectorAll("[data-space]").forEach(b=>{b.classList.toggle("active",b.dataset.space===page);b.onclick=()=>renderPage(b.dataset.space)});return}
  v.innerHTML=toolbar(c.role==="student");
  var content=document.getElementById("sharedSpaceContent");
  document.querySelectorAll("[data-space]").forEach(b=>{b.classList.toggle("active",b.dataset.space===page);b.onclick=()=>renderPage(b.dataset.space)});
