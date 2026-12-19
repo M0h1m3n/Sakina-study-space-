@@ -28,13 +28,13 @@ async function loadPair(){
 window.ensureSakinaAutoLink=async function(){await loadPair();window.sakinaLinkError=null;return !!pair};
 function pairNotice(){
  var c=ctx();
- if(c.role==="student")return "<section class='card'><h3>"+tr("ربط المساحة المشتركة","Connect your shared space")+"</h3><p class='muted'>"+tr("أدخلي بريد حساب الداعم ووافقي على الربط مرة واحدة. بعد ذلك ستتم مزامنة المحادثات واليوميات والذكريات تلقائيا.","Enter the supporter's account email and confirm the link once. Messages, journal entries and memories will then sync automatically.")+"</p><form id='spaceLinkForm'><input class='field' type='email' name='email' required placeholder='supporter@example.com'><button class='btn'>"+tr("ربط الحساب ومشاركة المساحة","Link account and share space")+"</button></form><p id='spaceLinkStatus' class='muted' aria-live='polite'></p></section>";
+ if(c.role==="student")return "<section class='card'><h3>"+tr("مساحتنا المشتركة","Our shared space")+"</h3><p class='muted'>"+tr("اضغطي الزر لمشاركة المساحة مع حساب الداعم المرتبط بالموقع. ستتم مزامنة المحادثات واليوميات والذكريات تلقائيا.","Press once to share this space with the supporter account connected to this site. Messages, journal entries and memories will then sync automatically.")+"</p><form id='spaceLinkForm'><button class='btn'>"+tr("مشاركة المساحة","Share space")+"</button></form><p id='spaceLinkStatus' class='muted' aria-live='polite'></p></section>";
  return "<section class='card'><h3>"+tr("بانتظار ربط الحساب","Waiting for account connection")+"</h3><p class='muted'>"+tr("يجب على سكينة تسجيل الدخول واختيار مشاركة المساحة مع بريد حسابك مرة واحدة. بعد الربط ستظهر المحادثات واليوميات تلقائيا.","Sakina needs to sign in and link your account once. After that, messages and shared journal entries will appear automatically.")+"</p></section>";
 }
 function bindLink(){
  var f=document.getElementById("spaceLinkForm");if(!f)return;
- f.onsubmit=async function(e){e.preventDefault();var c=ctx(),email=new FormData(f).get("email"),s=document.getElementById("spaceLinkStatus");s.textContent=tr("جارٍ ربط الحساب…","Connecting account…");
- var r=await c.client.rpc("link_shared_space",{p_supporter_email:email});
+ f.onsubmit=async function(e){e.preventDefault();var c=ctx(),s=document.getElementById("spaceLinkStatus"),b=f.querySelector("button");b.disabled=true;s.textContent=tr("جارٍ ربط الحساب…","Connecting account…");
+ var r=await c.client.rpc("link_shared_space");b.disabled=false;
  if(r.error){s.textContent=r.error.message;return}
  await loadPair();s.textContent=tr("تم الربط. أصبحت المساحة مشتركة بين الحسابين.","Connected. Your space is now shared between both accounts.");renderPage(activePage);
  };
