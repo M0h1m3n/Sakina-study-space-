@@ -59,7 +59,7 @@ async function renderPage(page){
  if(page==="window")await renderWindow(content);
 }
 async function renderChat(box){
- var c=ctx(),replyTo=null,typingActive=false,typingTimeout=null,readReceiptsAvailable=true;
+ var c=ctx(),replyTo=null,typingActive=false,typingTimeout=null,typingPingAt=0,readReceiptsAvailable=true;
  box.innerHTML="<section class='card chat-shell'><header class='chat-topbar'><div class='chat-person'><div class='chat-avatar'>♡</div><div><h3>"+tr("محادثتنا","Our chat")+"</h3><span class='chat-presence'><i></i><span id='chatPresenceText'>"+tr("مساحة خاصة بينكما","A private space for two")+"</span></span></div></div><span class='chat-heart' aria-hidden='true'>♡</span></header><div id='chatMessages' class='shared-list chat-messages' role='log' aria-live='polite' aria-relevant='additions text'><div class='chat-loading'>"+tr("جارٍ تحميل محادثتكما…","Loading your conversation…")+"</div></div><div id='chatReplyPreview' class='chat-reply-preview' hidden></div><form id='chatForm' class='shared-compose chat-compose'><div class='chat-input-wrap'><textarea class='field' name='body' rows='1' maxlength='5000' required placeholder='"+tr("اكتب رسالة...","Message...")+"' aria-label='"+tr("نص الرسالة","Message text")+"'></textarea></div><button class='btn chat-send' type='submit' aria-label='"+tr("إرسال الرسالة","Send message")+"'><span aria-hidden='true'>➤</span></button></form><p class='chat-hint'>"+tr("هذه المحادثة بينكما فقط ♡","Just the two of you here ♡")+"</p></section>";
  async function updatePresence(){
   var el=document.getElementById("chatPresenceText");if(!el)return;
@@ -101,13 +101,13 @@ async function renderChat(box){
  var f=document.getElementById("chatForm"),input=f.querySelector("textarea"),send=f.querySelector("button");
  function resize(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px"}
  function showReply(){var p=document.getElementById("chatReplyPreview");if(!p)return;p.hidden=!replyTo;p.innerHTML=replyTo?"<span>"+tr("الرد على","Replying to")+" · "+esc(replyTo.quote)+"</span><button type='button' id='cancelChatReply' aria-label='"+tr("إلغاء الرد","Cancel reply")+"'>×</button>":"";var cancel=document.getElementById("cancelChatReply");if(cancel)cancel.onclick=function(){replyTo=null;showReply()}}
- input.addEventListener("input",function(){resize();if(!typingActive){typingActive=true;window.setSakinaTyping?.(true)}clearTimeout(typingTimeout);typingTimeout=setTimeout(function(){typingActive=false;window.setSakinaTyping?.(false)},1400)});
+ input.addEventListener("input",function(){resize();if(!typingActive){typingActive=true;typingPingAt=Date.now();window.setSakinaTyping?.(true)}else if(Date.now()-typingPingAt>4000){typingPingAt=Date.now();window.setSakinaTyping?.(true)}clearTimeout(typingTimeout);typingTimeout=setTimeout(function(){typingActive=false;typingPingAt=0;window.setSakinaTyping?.(false)},1400)});
  input.addEventListener("blur",function(){clearTimeout(typingTimeout);typingActive=false;window.setSakinaTyping?.(false)});
  input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
  f.onsubmit=async function(e){
   e.preventDefault();var body=input.value.trim();if(!body||send.disabled)return;
   var finalBody=(replyTo?"↪ "+replyTo.quote.replace(/\n/g," ").slice(0,180)+"\n\n":"")+body;
-  send.disabled=true;send.classList.add("is-sending");clearTimeout(typingTimeout);typingActive=false;window.setSakinaTyping?.(false);
+  send.disabled=true;send.classList.add("is-sending");clearTimeout(typingTimeout);typingActive=false;typingPingAt=0;window.setSakinaTyping?.(false);
   var r=await c.client.from("shared_messages").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,sender_id:c.userId,body:finalBody});
   send.disabled=false;send.classList.remove("is-sending");
   if(r.error){alert(r.error.message);return}
@@ -120,7 +120,7 @@ async function renderChat(box){
   chatChannel=c.client.channel("sakina-chat-"+pair.student_id+"-"+pair.supporter_id)
    .on("postgres_changes",{event:"*",schema:"public",table:"shared_messages",filter:"student_id=eq."+pair.student_id},function(){void load(false)})
    .on("postgres_changes",{event:"*",schema:"public",table:"shared_presence",filter:"student_id=eq."+pair.student_id},function(){void updatePresence()})
-   .subscribe(function(status){if(status==="SUBSCRIBED"){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){if(document.getElementById("chatMessages"))startFallback()}});
+   .subscribe(function(status){if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){if(document.getElementById("chatMessages"))startFallback()}});
  }catch(e){console.warn("Realtime unavailable; using periodic sync.",e)}
 }
 
