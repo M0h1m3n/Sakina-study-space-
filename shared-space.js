@@ -64,10 +64,10 @@ async function renderChat(box){
  async function updatePresence(){
   var el=document.getElementById("chatPresenceText");if(!el)return;
   var otherId=c.role==="student"?pair.supporter_id:pair.student_id;
-  var p=await c.client.from("shared_presence").select("last_seen_at,is_typing").eq("user_id",otherId).maybeSingle();
+  var p=await c.client.from("shared_presence").select("last_seen_at,is_typing,updated_at").eq("user_id",otherId).maybeSingle();
   if(p.error||!p.data){el.textContent=tr("مساحة خاصة بينكما","A private space for two");return}
   var age=Date.now()-new Date(p.data.last_seen_at).getTime(),online=Number.isFinite(age)&&age<90000;
-  if(online&&p.data.is_typing)el.textContent=tr("يكتب الآن…","typing…");
+  var typingFresh=Date.now()-new Date(p.data.updated_at||p.data.last_seen_at).getTime()<8000;if(online&&p.data.is_typing&&typingFresh)el.textContent=tr("يكتب الآن…","typing…");
   else if(online)el.textContent=tr("متصل الآن","Online now");
   else el.textContent=p.data.last_seen_at?tr("آخر ظهور: ","Last seen: ")+stamp(p.data.last_seen_at):tr("غير متصل","Offline");
  }
