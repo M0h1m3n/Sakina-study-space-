@@ -330,3 +330,7 @@ footer{line-height:1.8}
 .dark .dashboard-greeting{background:linear-gradient(115deg,#332b3b,#382d38);border-color:var(--line)}
 .dark .dashboard-heart{background:#ffffff0b}
 @media(max-width:520px){.dashboard-greeting{padding:17px;border-radius:17px}.dashboard-heart{width:43px;height:43px;flex-basis:43px;border-radius:14px;font-size:25px}.install-app{grid-column:1/-1}}
+
+.chat-read-state{display:inline-block;margin-inline-start:4px;font-size:10px;letter-spacing:-2px;color:var(--muted);vertical-align:middle}
+.chat-read-state.is-read{color:#6c9eaa}
+.chat-presence i{transition:background .2s}
