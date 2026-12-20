@@ -310,3 +310,23 @@ footer{line-height:1.8}
 .chat-reply-preview button{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:50%;background:var(--rose);color:var(--plum);font-size:18px;cursor:pointer}
 .dark .chat-quoted{background:#ffffff0a}
 @media(hover:none){.chat-message-actions{opacity:1}}
+
+/* Whole-site usability and install experience */
+.dashboard-greeting{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px;padding:24px 26px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(115deg,#f0e6f3,#f9edf1);box-shadow:var(--shadow)}
+.dashboard-greeting h2{margin:6px 0;font-size:clamp(21px,3vw,28px);color:var(--ink)}
+.dashboard-greeting p{margin:0}
+.dashboard-kicker{font-size:10px;letter-spacing:1.8px;font-weight:700;color:var(--plum)}
+.dashboard-heart{flex:0 0 54px;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:#fff9;color:var(--plum);font-size:30px}
+.dashboard-side{background:linear-gradient(145deg,var(--paper),var(--bg))}
+.dashboard-mini-progress{display:flex;align-items:center;gap:12px;margin:18px 0}
+.dashboard-mini-progress>span{font-size:20px;font-weight:700;color:var(--plum)}
+.dashboard-mini-progress .progress{flex:1}
+.today-task{border-bottom:1px solid var(--line);padding:13px 2px}
+.install-app{font-weight:700}
+.connection-status{position:sticky;top:8px;z-index:30;width:max-content;max-width:100%;margin:8px auto;padding:9px 15px;border-radius:99px;background:#f5e8d8;color:#805b2e;font-size:12px;box-shadow:0 4px 16px #0001}
+.connection-status.online{background:#e3f1e8;color:#376c4b}
+.connection-status.offline{background:#f5e8d8;color:#805b2e}
+[hidden]{display:none!important}
+.dark .dashboard-greeting{background:linear-gradient(115deg,#332b3b,#382d38);border-color:var(--line)}
+.dark .dashboard-heart{background:#ffffff0b}
+@media(max-width:520px){.dashboard-greeting{padding:17px;border-radius:17px}.dashboard-heart{width:43px;height:43px;flex-basis:43px;border-radius:14px;font-size:25px}.install-app{grid-column:1/-1}}
