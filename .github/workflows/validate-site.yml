@@ -19,3 +19,5 @@ jobs:
           node --check sw.js
 
 # Full upgrade syntax validation pass
+
+# Validate latest chat and offline changes
