@@ -1,6 +1,6 @@
 "use strict";
-const CACHE_NAME="sakina-shell-v6";
-const APP_SHELL=["./","./index.html","./style.css?v=full-v4","./sharing.js?v=full-v4","./shared-space.js?v=full-v4","./app.js?v=full-v4","./manifest.webmanifest","./app-icon.svg"];
+const CACHE_NAME="sakina-shell-v7";
+const APP_SHELL=["./","./index.html","./style.css?v=full-v5","./sharing.js?v=full-v5","./shared-space.js?v=full-v5","./app.js?v=full-v5","./manifest.webmanifest","./app-icon.svg"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(async cache=>{await cache.addAll(APP_SHELL);try{const url="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";const response=await fetch(new Request(url,{mode:"no-cors"}));await cache.put(url,response)}catch(e){}}).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",event=>{
