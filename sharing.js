@@ -22,9 +22,13 @@ window.markSakinaLastSeen=async function(){
  if(!presenceTimer)presenceTimer=setInterval(function(){if(document.visibilityState==="visible")void window.markSakinaLastSeen()},60000);
 };
 window.syncSakinaStudyProgress=async function(){
- var c=C();if(!c||!c.userId||c.role!=="student")return;
- var r=await c.client.from("study_progress").upsert({student_id:c.userId,data:pack(c.state),updated_at:new Date().toISOString()},{onConflict:"student_id"});
- var pendingKey="sakina:pending:"+c.userId;if(r.error){localStorage.setItem(pendingKey,"1");console.error(r.error.message);return false}localStorage.removeItem(pendingKey);return true
+ var c=C();if(!c||!c.userId||c.role!=="student")return false;
+ var pendingKey="sakina:pending:"+c.userId;
+ try{
+  var r=await c.client.from("study_progress").upsert({student_id:c.userId,data:pack(c.state),updated_at:new Date().toISOString()},{onConflict:"student_id"});
+  if(r.error){localStorage.setItem(pendingKey,"1");console.error(r.error.message);return false}
+  localStorage.removeItem(pendingKey);return true;
+ }catch(e){localStorage.setItem(pendingKey,"1");console.error("Study sync failed:",e);return false}
 };
 window.loadSakinaCloudProgress=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
