@@ -24,10 +24,11 @@ window.markSakinaLastSeen=async function(){
 window.syncSakinaStudyProgress=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
  var r=await c.client.from("study_progress").upsert({student_id:c.userId,data:pack(c.state),updated_at:new Date().toISOString()},{onConflict:"student_id"});
- if(r.error)console.error(r.error.message)
+ var pendingKey="sakina:pending:"+c.userId;if(r.error){localStorage.setItem(pendingKey,"1");console.error(r.error.message);return false}localStorage.removeItem(pendingKey);return true
 };
 window.loadSakinaCloudProgress=async function(){
  var c=C();if(!c||!c.userId||c.role!=="student")return;
+ if(localStorage.getItem("sakina:pending:"+c.userId)==="1"){await window.syncSakinaStudyProgress();return}
  var r=await c.client.from("study_progress").select("data").eq("student_id",c.userId).maybeSingle();
  if(r.error){console.error(r.error.message);return}
  if(r.data&&r.data.data)window.sakinaApplySharedData(r.data.data);else await window.syncSakinaStudyProgress()
