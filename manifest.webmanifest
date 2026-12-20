@@ -2,8 +2,18 @@
   "name": "Sakina's Study Space",
   "short_name": "Sakina Study",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#fbf7f5",
-  "theme_color": "#f8edf1",
-  "icons": []
+  "orientation": "portrait",
+  "background_color": "#f6f2f7",
+  "theme_color": "#80648d",
+  "description": "A calm shared space for study, focus and memories.",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
