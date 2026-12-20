@@ -56,4 +56,30 @@ window.loadSakinaSharedReports=async function(){
   return "<h4>"+T("ملخص التقدم","Progress summary")+"</h4><div class='stats'><div class='stat'><strong>"+done+"/"+tasks.length+"</strong><span>"+T("المهام المنجزة","Tasks completed")+"</span></div><div class='stat'><strong>"+(Number(d.minutes)||0)+"</strong><span>"+T("دقائق التركيز","Focus minutes")+"</span></div><div class='stat'><strong>"+Object.values(lessons).reduce(function(n,a){return n+(Array.isArray(a)?a.length:0)},0)+"</strong><span>"+T("الدروس","Lessons")+"</span></div><div class='stat'><strong>"+cards.length+"</strong><span>"+T("البطاقات","Flashcards")+"</span></div></div><h4>"+T("المهام حسب اليوم","Tasks by day")+"</h4>"+(daily||"—")+"<h4>"+T("الدروس (لا يتوفر تاريخ إضافتها في السجلات القديمة)","Lessons (dates were not saved in older records)")+"</h4>"+(ls||"—")+"<h4>"+T("البطاقات التعليمية","Flashcards")+"</h4>"+(cards.map(function(x){return "<div class='task'><span>"+E(x.front)+"</span><small>"+E(x.back)+"</small></div>"}).join("")||"—")+"<h4>"+T("نتائج الاختبارات","Quiz results")+"</h4>"+(quizzes.map(function(x){return "<div class='task'><span>"+E(savedDateLabel(x.date))+"</span><small>"+x.score+"/"+x.total+"</small></div>"}).join("")||T("لا توجد نتائج محفوظة بعد.","No saved quiz results yet."))+"<h4>"+T("اليوميات المشتركة تلقائياً","Journal entries shared automatically")+"</h4>"+(journal.slice().reverse().map(function(x){return "<div class='task'><div><small>"+E(savedDateLabel(x.date))+"</small><p>"+E(x.body)+"</p></div></div>"}).join("")||T("لا توجد تدوينات بعد.","No journal entries yet."))+"<p class='muted'>"+T("آخر ظهور لسكينة: ","Sakina was last seen: ")+savedDateLabel(d.lastSeenAt||row.updated_at)+"</p>";
  }).join("");
 };
+
+var sharedHeartbeatTimer=null,sharedPresencePair=null,sharedPresenceVisibilityBound=false;
+window.startSakinaPresence=async function(){
+ var c=C();if(!c||!c.userId)return false;
+ var q=c.role==="student"
+  ?c.client.from("study_links").select("student_id,supporter_id").eq("student_id",c.userId).eq("status","approved").limit(1)
+  :c.client.from("study_links").select("student_id,supporter_id").eq("supporter_id",c.userId).eq("status","approved").limit(1);
+ var result=await q;if(result.error||!result.data||!result.data.length)return false;
+ sharedPresencePair=result.data[0];
+ async function ping(typing){
+  if(!sharedPresencePair||!c.userId)return;
+  var now=new Date().toISOString();
+  var row={user_id:c.userId,student_id:sharedPresencePair.student_id,supporter_id:sharedPresencePair.supporter_id,last_seen_at:now,is_typing:!!typing,updated_at:now};
+  var saved=await c.client.from("shared_presence").upsert(row,{onConflict:"user_id"});
+  if(saved.error)console.warn("Shared presence is not available yet:",saved.error.message);
+ }
+ window.setSakinaTyping=function(typing){return ping(!!typing)};
+ await ping(false);
+ if(sharedHeartbeatTimer)clearInterval(sharedHeartbeatTimer);
+ sharedHeartbeatTimer=setInterval(function(){if(document.visibilityState==="visible")void ping(false)},30000);
+ if(!sharedPresenceVisibilityBound){
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")void ping(false);else void ping(false)});
+  sharedPresenceVisibilityBound=true;
+ }
+ return true;
+};
 })();
