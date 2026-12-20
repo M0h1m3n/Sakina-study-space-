@@ -40,7 +40,7 @@ function bindLink(){
  };
 }
 function toolbar(isStudent){
- return "<div class='tabs shared-tabs'><button data-space='chat'>"+tr("المحادثات","Chat")+"</button><button data-space='journal'>"+tr("اليوميات","Journal")+"</button><button data-space='memories'>"+tr("ذكرياتنا","Memories")+"</button>"+(isStudent?"":"<button data-space='reports'>"+tr("تقارير الدراسة","Study reports")+"</button>")+"</div><div id='sharedSpaceContent'></div>";
+ return "<div class='tabs shared-tabs'><button data-space='chat'>"+tr("المحادثات","Chat")+"</button><button data-space='journal'>"+tr("اليوميات","Journal")+"</button><button data-space='memories'>"+tr("ذكرياتنا","Memories")+"</button><button data-space='session'>"+tr("جلسة دراسة","Study together")+"</button><button data-space='surprises'>"+tr("صندوق المفاجآت","Surprise box")+"</button><button data-space='window'>"+tr("نافذتنا","Our window")+"</button>"+(isStudent?"":"<button data-space='reports'>"+tr("تقارير الدراسة","Study reports")+"</button>")+"</div><div id='sharedSpaceContent'></div>";
 }
 async function renderPage(page){
  activePage=page;stopRefresh();
@@ -54,6 +54,9 @@ async function renderPage(page){
  if(page==="chat")await renderChat(content);
  if(page==="journal")await renderJournal(content);
  if(page==="memories")await renderMemories(content);
+ if(page==="session")await renderStudySession(content);
+ if(page==="surprises")await renderSurprises(content);
+ if(page==="window")await renderWindow(content);
 }
 async function renderChat(box){
  var c=ctx();box.innerHTML="<section class='card'><h3>"+tr("محادثاتنا","Our conversation")+"</h3><div id='chatMessages' class='shared-list'>"+tr("جارٍ تحميل الرسائل…","Loading messages…")+"</div><form id='chatForm' class='shared-compose'><textarea class='field' name='body' rows='2' maxlength='5000' required placeholder='"+tr("اكتب رسالة…","Write a message…")+"'></textarea><button class='btn'>"+tr("إرسال","Send")+"</button></form></section>";
@@ -91,9 +94,50 @@ async function renderMemories(box){
  async function load(){var r=await c.client.from("shared_memories").select("id,author_id,title,body,created_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("created_at",{ascending:false}).limit(100);var el=document.getElementById("memoryList");if(!el)return;if(r.error){el.textContent=r.error.message;return}el.innerHTML=(r.data||[]).map(x=>"<article class='shared-entry'><h4>"+esc(x.title)+"</h4><small>"+(x.author_id===c.userId?tr("أنت","You"):tr("الطرف الآخر","Other person"))+" · "+esc(stamp(x.created_at))+"</small><p>"+esc(x.body).replace(/\n/g,"<br>")+"</p>"+(x.author_id===c.userId?"<button class='btn danger' data-mdel='"+x.id+"'>"+tr("حذف","Delete")+"</button>":"")+"</article>").join("")||"<p class='empty'>"+tr("لا توجد ذكريات محفوظة بعد.","No saved memories yet.")+"</p>";el.querySelectorAll("[data-mdel]").forEach(b=>b.onclick=async()=>{if(!confirm(tr("حذف هذه الذكرى؟","Delete this memory?")))return;var d=await c.client.from("shared_memories").delete().eq("id",b.dataset.mdel).eq("author_id",c.userId);if(d.error)alert(d.error.message);else load()})}
  await load();document.getElementById("memoryForm").onsubmit=async e=>{e.preventDefault();var d=new FormData(e.target),r=await c.client.from("shared_memories").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,author_id:c.userId,title:d.get("title").trim(),body:d.get("body").trim()});if(r.error){alert(r.error.message);return}e.target.reset();load()};refreshTimer=setInterval(load,7000);
 }
+
+async function renderStudySession(box){
+ var c=ctx();
+ box.innerHTML="<section class='card'><h3>"+tr("جلسة دراسة مشتركة","Study together")+"</h3><p class='muted'>"+tr("ابدؤوا جلسة تركيز، وسيظهر للطرف الآخر أنكم تدرسون الآن.","Start a focus session and the other person will see that you are studying.")+"</p><div id='studySessionState' class='shared-list'></div><button class='btn' id='startSharedSession'>"+tr("ابدأ جلسة","Start a session")+" ♡</button><button class='btn light' id='endSharedSession' hidden>"+tr("إنهاء الجلسة","End session")+"</button></section>";
+ async function load(){
+  var r=await c.client.from("shared_study_sessions").select("id,started_by,started_at,ended_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("started_at",{ascending:false}).limit(8);
+  var el=document.getElementById("studySessionState");if(!el)return;if(r.error){el.textContent=r.error.message;return}
+  var rows=r.data||[],active=rows.find(x=>!x.ended_at),mine=active&&active.started_by===c.userId;
+  document.getElementById("startSharedSession").hidden=!!active;
+  document.getElementById("endSharedSession").hidden=!(active&&mine);
+  el.innerHTML=(active?"<article class='shared-entry session-live'><strong>● "+tr("هناك جلسة جارية الآن","A session is live now")+"</strong><p>"+(active.started_by===c.userId?tr("أنت بدأت الجلسة","You started this session"):tr("الطرف الآخر بدأ الجلسة","The other person started this session"))+"</p><small>"+esc(stamp(active.started_at))+"</small></article>":"<p class='empty'>"+tr("لا توجد جلسة جارية حاليا. ابدأوا واحدة عندما تكونون مستعدين.","No active session. Start one when you're ready.")+"</p>")+
+  rows.filter(x=>x.ended_at).slice(0,4).map(x=>"<article class='shared-entry'><small>"+(x.started_by===c.userId?tr("أنت","You"):tr("الطرف الآخر","Other person"))+" · "+esc(stamp(x.started_at))+"</small><p>"+tr("انتهت الجلسة","Session ended")+" · "+esc(stamp(x.ended_at))+"</p></article>").join("");
+ }
+ await load();
+ document.getElementById("startSharedSession").onclick=async()=>{var b=document.getElementById("startSharedSession");b.disabled=true;var r=await c.client.from("shared_study_sessions").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,started_by:c.userId});b.disabled=false;if(r.error){alert(r.error.message);return}await load()};
+ document.getElementById("endSharedSession").onclick=async()=>{var r=await c.client.from("shared_study_sessions").update({ended_at:new Date().toISOString()}).eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).eq("started_by",c.userId).is("ended_at",null);if(r.error){alert(r.error.message);return}await load()};
+ refreshTimer=setInterval(load,5000);
+}
+async function renderSurprises(box){
+ var c=ctx();
+ box.innerHTML="<section class='card'><h3>"+tr("صندوق المفاجآت","Surprise box")+"</h3><p class='muted'>"+tr("اكتب رسالة للطرف الآخر وحدد متى يُسمح له بفتحها. الرسائل المؤجلة لا تظهر له قبل موعدها.","Write a note and choose when the other person can open it. Locked notes stay hidden until their opening time.")+"</p><form id='surpriseForm'><label>"+tr("عنوان المفاجأة","Surprise title")+"</label><input class='field' name='title' maxlength='120' required placeholder='"+tr("رسالة صغيرة لك ♡","A little note for you ♡")+"'><label>"+tr("الرسالة","Message")+"</label><textarea class='field' name='body' rows='4' maxlength='4000' required></textarea><label>"+tr("موعد فتحها","Unlock date and time")+"</label><input class='field' name='unlock' type='datetime-local'><button class='btn'>"+tr("ضعها في الصندوق","Place in the box")+"</button></form><div id='surpriseList' class='shared-list'></div></section>";
+ async function load(){
+  var r=await c.client.from("shared_surprises").select("id,author_id,title,body,unlock_at,created_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("unlock_at",{ascending:true}).limit(60);
+  var el=document.getElementById("surpriseList");if(!el)return;if(r.error){el.textContent=r.error.message;return}
+  el.innerHTML=(r.data||[]).map(x=>{var locked=new Date(x.unlock_at)>new Date()&&x.author_id===c.userId;return "<article class='shared-entry surprise-card'><div class='surprise-icon'>"+(locked?"🔒":"💌")+"</div><h4>"+esc(x.title)+"</h4><small>"+(x.author_id===c.userId?tr("أنت أرسلتها","Sent by you"):tr("مفاجأة لك","A surprise for you"))+" · "+esc(stamp(x.unlock_at))+"</small>"+(locked?"<p>"+tr("مفاجأتك محفوظة وستُفتح في موعدها","Your surprise is safely waiting until its opening time.")+"</p>":"<p>"+esc(x.body).replace(/\n/g,"<br>")+"</p>")+"</article>"}).join("")||"<p class='empty'>"+tr("الصندوق فارغ حاليا. أضيفوا أول مفاجأة ♡","The box is empty. Add your first surprise ♡")+"</p>";
+ }
+ await load();
+ document.getElementById("surpriseForm").onsubmit=async e=>{e.preventDefault();var d=new FormData(e.target),unlock=d.get("unlock")?new Date(d.get("unlock")).toISOString():new Date().toISOString(),b=e.target.querySelector("button");b.disabled=true;var r=await c.client.from("shared_surprises").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,author_id:c.userId,title:d.get("title").trim(),body:d.get("body").trim(),unlock_at:unlock});b.disabled=false;if(r.error){alert(r.error.message);return}e.target.reset();await load()};
+ refreshTimer=setInterval(load,10000);
+}
+async function renderWindow(box){
+ var c=ctx(),zone=c.role==="student"?"Asia/Baghdad":"Africa/Tripoli",otherZone=c.role==="student"?"Africa/Tripoli":"Asia/Baghdad";
+ function clock(z){return new Intl.DateTimeFormat(ar()?"ar":"en",{timeZone:z,hour:"2-digit",minute:"2-digit",weekday:"long",day:"numeric",month:"short"}).format(new Date())}
+ box.innerHTML="<section class='card'><h3>"+tr("نافذتنا","Our window")+"</h3><p class='muted'>"+tr("لحظة صغيرة من يوم كل واحد منكم، مع توقيت ليبيا والعراق.","A little glimpse of each day, with Libya and Iraq time.")+"</p><div class='window-clocks'><div class='window-clock'><span>🇱🇾 "+tr("ليبيا","Libya")+"</span><strong id='libyaClock'></strong></div><div class='window-clock'><span>🇮🇶 "+tr("العراق","Iraq")+"</span><strong id='iraqClock'></strong></div></div><form id='windowForm'><label>"+tr("كيف تبدو نافذتك اليوم؟","What's your window like today?")+"</label><select class='field' name='mood'><option value='☀️'>☀️ "+tr("مشمس","Sunny")+"</option><option value='☁️'>☁️ "+tr("غائم","Cloudy")+"</option><option value='🌧️'>🌧️ "+tr("ممطر","Rainy")+"</option><option value='🌙'>🌙 "+tr("ليل هادئ","Quiet night")+"</option><option value='🌸'>🌸 "+tr("يوم لطيف","A lovely day")+"</option></select><textarea class='field' name='note' rows='2' maxlength='500' placeholder='"+tr("اكتب شيئا بسيطا عن لحظتك…","Share a little about this moment…")+"'></textarea><button class='btn'>"+tr("شارك لحظتي","Share my moment")+" ♡</button></form><div id='windowUpdates' class='shared-list'></div></section>";
+ function tick(){var l=document.getElementById("libyaClock"),i=document.getElementById("iraqClock");if(l)l.textContent=clock("Africa/Tripoli");if(i)i.textContent=clock("Asia/Baghdad")}
+ async function load(){var r=await c.client.from("shared_window_updates").select("author_id,mood,note,updated_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("updated_at",{ascending:false});var el=document.getElementById("windowUpdates");if(!el)return;if(r.error){el.textContent=r.error.message;return}el.innerHTML=(r.data||[]).map(x=>"<article class='shared-entry window-entry'><div class='window-mood'>"+esc(x.mood)+"</div><strong>"+(x.author_id===c.userId?tr("نافذتك","Your window"):tr("نافذة الطرف الآخر","The other person's window"))+"</strong><small>"+esc(stamp(x.updated_at))+"</small><p>"+(esc(x.note)||tr("لا توجد ملاحظة","No note"))+"</p></article>").join("")||"<p class='empty'>"+tr("لم يشارك أحد لحظته بعد","No moments shared yet")+"</p>"}
+ tick();await load();
+ document.getElementById("windowForm").onsubmit=async e=>{e.preventDefault();var d=new FormData(e.target),b=e.target.querySelector("button");b.disabled=true;var r=await c.client.from("shared_window_updates").upsert({student_id:pair.student_id,supporter_id:pair.supporter_id,author_id:c.userId,mood:d.get("mood"),note:d.get("note").trim(),updated_at:new Date().toISOString()},{onConflict:"student_id,supporter_id,author_id"});b.disabled=false;if(r.error){alert(r.error.message);return}e.target.reset();await load()};
+ refreshTimer=setInterval(function(){tick();load()},15000);
+}
+
 function addStudentNav(){
  var nav=document.getElementById("nav");if(!nav||nav.querySelector("[data-shared-space]"))return;
- [["chat","♡ "+tr("المحادثات","Chat")],["journal","✎ "+tr("اليوميات المشتركة","Shared journal")],["memories","✿ "+tr("ذكرياتنا","Memories")]].forEach(([key,label])=>{var b=document.createElement("button");b.type="button";b.dataset.sharedSpace=key;b.textContent=label;b.onclick=()=>renderPage(key);nav.appendChild(b)});
+ [["chat","♡ "+tr("المحادثات","Chat")],["journal","✎ "+tr("اليوميات المشتركة","Shared journal")],["memories","✿ "+tr("ذكرياتنا","Memories")],["session","◷ "+tr("جلسة دراسة","Study together")],["surprises","✉ "+tr("صندوق المفاجآت","Surprises")],["window","☼ "+tr("نافذتنا","Our window")]].forEach(([key,label])=>{var b=document.createElement("button");b.type="button";b.dataset.sharedSpace=key;b.textContent=label;b.onclick=()=>renderPage(key);nav.appendChild(b)});
  var oldJournal=nav.querySelector('[data-tab="journal"]');if(oldJournal)oldJournal.onclick=()=>renderPage("journal");
 }
 window.renderSakinaSupporter=async function(){var v=document.getElementById("view");if(!v)return;await loadPair();if(!pair){v.innerHTML=pairNotice();return}await renderPage(activePage==="reports"?"reports":activePage)};
