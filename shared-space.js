@@ -59,8 +59,8 @@ async function renderPage(page){
  if(page==="window")await renderWindow(content);
 }
 async function renderChat(box){
- var c=ctx();
- box.innerHTML="<section class='card chat-shell'><header class='chat-topbar'><div class='chat-person'><div class='chat-avatar'>♡</div><div><h3>"+tr("محادثتنا","Our chat")+"</h3><span class='chat-presence'><i></i>"+tr("مساحة خاصة بينكما","A private space for two")+"</span></div></div><span class='chat-heart' aria-hidden='true'>♡</span></header><div id='chatMessages' class='shared-list chat-messages' role='log' aria-live='polite' aria-relevant='additions text'><div class='chat-loading'>"+tr("جارٍ تحميل محادثتكما…","Loading your conversation…")+"</div></div><form id='chatForm' class='shared-compose chat-compose'><div class='chat-input-wrap'><textarea class='field' name='body' rows='1' maxlength='5000' required placeholder='"+tr("اكتب رسالة...","Message...")+"' aria-label='"+tr("نص الرسالة","Message text")+"'></textarea></div><button class='btn chat-send' type='submit' aria-label='"+tr("إرسال الرسالة","Send message")+"'><span aria-hidden='true'>➤</span></button></form><p class='chat-hint'>"+tr("هذه المحادثة بينكما فقط ♡","Just the two of you here ♡")+"</p></section>";
+ var c=ctx(),replyTo=null;
+ box.innerHTML="<section class='card chat-shell'><header class='chat-topbar'><div class='chat-person'><div class='chat-avatar'>♡</div><div><h3>"+tr("محادثتنا","Our chat")+"</h3><span class='chat-presence'><i></i>"+tr("مساحة خاصة بينكما","A private space for two")+"</span></div></div><span class='chat-heart' aria-hidden='true'>♡</span></header><div id='chatMessages' class='shared-list chat-messages' role='log' aria-live='polite' aria-relevant='additions text'><div class='chat-loading'>"+tr("جارٍ تحميل محادثتكما…","Loading your conversation…")+"</div></div><div id='chatReplyPreview' class='chat-reply-preview' hidden></div><form id='chatForm' class='shared-compose chat-compose'><div class='chat-input-wrap'><textarea class='field' name='body' rows='1' maxlength='5000' required placeholder='"+tr("اكتب رسالة...","Message...")+"' aria-label='"+tr("نص الرسالة","Message text")+"'></textarea></div><button class='btn chat-send' type='submit' aria-label='"+tr("إرسال الرسالة","Send message")+"'><span aria-hidden='true'>➤</span></button></form><p class='chat-hint'>"+tr("هذه المحادثة بينكما فقط ♡","Just the two of you here ♡")+"</p></section>";
  async function load(initial){
   var r=await c.client.from("shared_messages").select("id,sender_id,body,created_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("created_at",{ascending:false}).limit(120);
   var el=document.getElementById("chatMessages");if(!el)return;
@@ -73,23 +73,30 @@ async function renderChat(box){
    var separator=dayKey!==lastDay?"<div class='chat-day'><span>"+esc(dayLabel)+"</span></div>":"";
    lastDay=dayKey;
    var mine=m.sender_id===c.userId,time=date.toLocaleTimeString(ar()?"ar":"en",{hour:"numeric",minute:"2-digit"});
-   return separator+"<article class='shared-bubble "+(mine?"mine":"theirs")+"'><p>"+esc(m.body).replace(/\n/g,"<br>")+"</p><small>"+esc(time)+"</small></article>";
+   var body=String(m.body||""),match=body.match(/^↪ ([^\n]*)\n\n([\s\S]*)$/),reply=match?match[1]:"",visible=match?match[2]:body;
+   var actions="<div class='chat-message-actions'><button type='button' data-chat-reply='"+esc(m.id)+"' data-chat-quote='"+esc(visible.slice(0,180))+"'>"+tr("رد","Reply")+"</button><button type='button' data-chat-copy='"+esc(m.id)+"'>"+tr("نسخ","Copy")+"</button>"+(mine?"<button type='button' class='chat-delete' data-chat-delete='"+esc(m.id)+"'>"+tr("حذف","Delete")+"</button>":"")+"</div>";
+   return separator+"<article class='shared-bubble "+(mine?"mine":"theirs")+"' data-chat-message='"+esc(m.id)+"'>"+(reply?"<div class='chat-quoted'>"+tr("رد على","Replying to")+": "+esc(reply)+"</div>":"")+"<p>"+esc(visible).replace(/\n/g,"<br>")+"</p><small>"+esc(time)+"</small>"+actions+"</article>";
   }).join("")||"<div class='chat-empty'><div>♡</div><strong>"+tr("أول رسالة تبدأ حكاية","Every conversation starts somewhere")+"</strong><p>"+tr("أرسل أول رسالة وابدأوا حكايتكم هنا","Send the first message and start your story here")+"</p></div>";
+  el.querySelectorAll("[data-chat-reply]").forEach(function(b){b.onclick=function(){replyTo={id:b.dataset.chatReply,quote:b.dataset.chatQuote||""};showReply();input.focus()}});
+  el.querySelectorAll("[data-chat-copy]").forEach(function(b){b.onclick=async function(){var item=rows.find(x=>x.id===b.dataset.chatCopy);if(!item)return;try{await navigator.clipboard.writeText(item.body);b.textContent=tr("تم النسخ","Copied")}catch(e){var t=document.createElement("textarea");t.value=item.body;document.body.appendChild(t);t.select();try{document.execCommand("copy");b.textContent=tr("تم النسخ","Copied")}finally{t.remove()}}}});
+  el.querySelectorAll("[data-chat-delete]").forEach(function(b){b.onclick=async function(){if(!confirm(tr("هل تريد حذف هذه الرسالة؟","Delete this message?")))return;b.disabled=true;var d=await c.client.from("shared_messages").delete().eq("id",b.dataset.chatDelete).eq("sender_id",c.userId);if(d.error){alert(d.error.message);b.disabled=false;return}await load(false)}});
   if(initial||wasNearBottom)el.scrollTop=el.scrollHeight;
  }
- await load(true);
  var f=document.getElementById("chatForm"),input=f.querySelector("textarea"),send=f.querySelector("button");
  function resize(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px"}
+ function showReply(){var p=document.getElementById("chatReplyPreview");if(!p)return;p.hidden=!replyTo;p.innerHTML=replyTo?"<span>"+tr("الرد على","Replying to")+" · "+esc(replyTo.quote)+"</span><button type='button' id='cancelChatReply' aria-label='"+tr("إلغاء الرد","Cancel reply")+"'>×</button>":"";var cancel=document.getElementById("cancelChatReply");if(cancel)cancel.onclick=function(){replyTo=null;showReply()}}
  input.addEventListener("input",resize);
  input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
  f.onsubmit=async function(e){
   e.preventDefault();var body=input.value.trim();if(!body||send.disabled)return;
+  var finalBody=(replyTo?"↪ "+replyTo.quote.replace(/\n/g," ").slice(0,180)+"\n\n":"")+body;
   send.disabled=true;send.classList.add("is-sending");
-  var r=await c.client.from("shared_messages").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,sender_id:c.userId,body:body});
+  var r=await c.client.from("shared_messages").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,sender_id:c.userId,body:finalBody});
   send.disabled=false;send.classList.remove("is-sending");
   if(r.error){alert(r.error.message);return}
-  f.reset();resize();await load(true);input.focus();
+  f.reset();replyTo=null;showReply();resize();await load(true);input.focus();
  };
+ showReply();await load(true);
  refreshTimer=setInterval(function(){load(false)},4000);
 }
 async function renderJournal(box){
