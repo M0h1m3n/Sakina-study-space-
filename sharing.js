@@ -57,7 +57,7 @@ window.loadSakinaSharedReports=async function(){
  }).join("");
 };
 
-var sharedHeartbeatTimer=null,sharedPresencePair=null,sharedPresenceVisibilityBound=false;
+var sharedHeartbeatTimer=null,sharedPresencePair=null,sharedPresenceVisibilityBound=false;window.sakinaPresencePing=null;
 window.startSakinaPresence=async function(){
  var c=C();if(!c||!c.userId)return false;
  var q=c.role==="student"
@@ -66,20 +66,26 @@ window.startSakinaPresence=async function(){
  var result=await q;if(result.error||!result.data||!result.data.length)return false;
  sharedPresencePair=result.data[0];
  async function ping(typing){
-  if(!sharedPresencePair||!c.userId)return;
+  var current=C();if(!sharedPresencePair||!current||current.userId!==c.userId||!c.userId)return;
   var now=new Date().toISOString();
   var row={user_id:c.userId,student_id:sharedPresencePair.student_id,supporter_id:sharedPresencePair.supporter_id,last_seen_at:now,is_typing:!!typing,updated_at:now};
   var saved=await c.client.from("shared_presence").upsert(row,{onConflict:"user_id"});
   if(saved.error)console.warn("Shared presence is not available yet:",saved.error.message);
  }
- window.setSakinaTyping=function(typing){return ping(!!typing)};
+ window.sakinaPresencePing=ping;window.setSakinaTyping=function(typing){return ping(!!typing)};
  await ping(false);
  if(sharedHeartbeatTimer)clearInterval(sharedHeartbeatTimer);
  sharedHeartbeatTimer=setInterval(function(){if(document.visibilityState==="visible")void ping(false)},30000);
  if(!sharedPresenceVisibilityBound){
-  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")void ping(false);else void ping(false)});
+  document.addEventListener("visibilitychange",function(){if(window.sakinaPresencePing)void window.sakinaPresencePing(false)});
   sharedPresenceVisibilityBound=true;
  }
  return true;
+};
+
+window.stopSakinaPresence=function(){
+ if(sharedHeartbeatTimer){clearInterval(sharedHeartbeatTimer);sharedHeartbeatTimer=null}
+ if(window.sakinaPresencePing)void window.sakinaPresencePing(false);
+ sharedPresencePair=null;window.sakinaPresencePing=null;window.setSakinaTyping=null;
 };
 })();
