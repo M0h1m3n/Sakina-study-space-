@@ -74,7 +74,7 @@ async function initAuth(){
       currentRole=session.user.user_metadata?.study_role||null;
       if(!currentRole){roleGate.hidden=false;return;}
       loadUserState(session.user.id);app.hidden=false;await window.ensureSakinaAutoLink?.();await window.loadSakinaCloudProgress?.();await window.startSakinaPresence?.();if(currentRole==="student")await window.markSakinaLastSeen?.();await window.syncSakinaStudyProgress?.();shell();
-    } else {activeUserId=null;currentRole=null;state={...EMPTY_STATE};}
+    } else {window.stopSakinaPresence?.();activeUserId=null;currentRole=null;state={...EMPTY_STATE};}
   }
   async function setRole(role){
     msg.textContent="Saving account type…";
