@@ -1,12 +1,12 @@
 (function(){
 "use strict";
-var pair=null, refreshTimer=null, activePage="reports", oldSupporterRender=window.renderSakinaSupporter;
+var pair=null, refreshTimer=null, chatChannel=null, activePage="reports", oldSupporterRender=window.renderSakinaSupporter;
 function ctx(){return window.sakinaSharingContext&&window.sakinaSharingContext()}
 function ar(){return document.documentElement.lang==="ar"}
 function tr(a,b){return ar()?a:b}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function stamp(v){return v?new Date(v).toLocaleString(ar()?"ar":"en",{dateStyle:"medium",timeStyle:"short"}):""}
-function stopRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}}
+function stopRefresh(){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}if(chatChannel){var c=ctx();if(c&&c.client)void c.client.removeChannel(chatChannel);chatChannel=null}}
 async function migrateOldJournal(c,p){
  if(!p||c.role!=="student"||!Array.isArray(c.state.journal)||!c.state.journal.length)return;
  var key="sakina_shared_journal_migrated:"+c.userId;
@@ -114,7 +114,14 @@ async function renderChat(box){
   f.reset();replyTo=null;showReply();resize();await load(true);input.focus();
  };
  showReply();await load(true);
- refreshTimer=setInterval(function(){load(false)},4000);
+ function startFallback(){if(!refreshTimer)refreshTimer=setInterval(function(){load(false)},5000)}
+ startFallback();
+ try{
+  chatChannel=c.client.channel("sakina-chat-"+pair.student_id+"-"+pair.supporter_id)
+   .on("postgres_changes",{event:"*",schema:"public",table:"shared_messages",filter:"student_id=eq."+pair.student_id},function(){void load(false)})
+   .on("postgres_changes",{event:"*",schema:"public",table:"shared_presence",filter:"student_id=eq."+pair.student_id},function(){void updatePresence()})
+   .subscribe(function(status){if(status==="SUBSCRIBED"){if(refreshTimer){clearInterval(refreshTimer);refreshTimer=null}}else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"||status==="CLOSED"){startFallback()}});
+ }catch(e){console.warn("Realtime unavailable; using periodic sync.",e)}
 }
 
 async function renderJournal(box){
