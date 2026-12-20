@@ -17,3 +17,5 @@ jobs:
           node --check sharing.js
           node --check shared-space.js
           node --check sw.js
+
+# Full upgrade syntax validation pass
