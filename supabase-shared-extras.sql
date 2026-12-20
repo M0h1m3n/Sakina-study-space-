@@ -56,8 +56,7 @@ revoke all on public.shared_study_sessions, public.shared_surprises, public.shar
 grant select, insert on public.shared_study_sessions to authenticated;
 grant update (ended_at) on public.shared_study_sessions to authenticated;
 grant select, insert, delete on public.shared_surprises to authenticated;
-grant select, insert on public.shared_window_updates to authenticated;
-grant update (mood, note, updated_at) on public.shared_window_updates to authenticated;
+grant select, insert, update on public.shared_window_updates to authenticated;
 
 drop policy if exists shared_sessions_read_linked on public.shared_study_sessions;
 drop policy if exists shared_sessions_insert_self on public.shared_study_sessions;
