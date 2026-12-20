@@ -21,3 +21,5 @@ jobs:
 # Full upgrade syntax validation pass
 
 # Validate latest chat and offline changes
+
+# Validate offline startup hardening
