@@ -98,3 +98,24 @@
 .dark .journal-form{background:#29242b}
 .dark .journal-form .field{background:#332d35}
 @media(max-width:520px){.journal-heading h3{font-size:21px!important}.journal-mark{width:43px;height:43px;flex-basis:43px}.journal-entry{padding:14px}.journal-entry-top{align-items:flex-start}.journal-entry time{text-align:end;max-width:55%}.journal-form-footer{align-items:stretch;flex-direction:column}.journal-form-footer .btn{width:100%}}
+
+
+/* Shared space extras */
+.window-clocks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.window-clock{padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.window-clock span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.window-clock strong{font:600 20px "Playfair Display",serif;color:var(--plum)}
+.window-entry{display:grid;grid-template-columns:48px 1fr;column-gap:12px;align-items:center}
+.window-entry .window-mood{grid-row:span 3;width:44px;height:44px;border-radius:14px;background:var(--rose);display:grid;place-items:center;font-size:23px}
+.window-entry small{color:var(--muted);font-size:11px}
+.window-entry p{margin:7px 0 0}
+.session-live{border-color:var(--pink);background:var(--rose)}
+.session-live strong{color:var(--plum)}
+.surprise-card{position:relative;padding-left:56px;min-height:90px}
+.surprise-icon{position:absolute;left:15px;top:17px;font-size:25px}
+.rtl .surprise-card{padding-left:15px;padding-right:56px}
+.rtl .surprise-icon{left:auto;right:15px}
+#surpriseForm,#windowForm{margin:14px 0 18px}
+#surpriseForm label,#windowForm label{display:block;margin:7px 0}
+@media(max-width:520px){.window-clocks{gap:8px}.window-clock{padding:12px}.window-clock strong{font-size:17px}.window-entry{grid-template-columns:40px 1fr}.window-entry .window-mood{width:36px;height:36px}.surprise-card{padding-left:48px}.rtl .surprise-card{padding-right:48px}}
+.dark .window-clock{background:#29242b}
