@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME="sakina-shell-v9";
+const CACHE_NAME="sakina-shell-v10";
 const APP_SHELL=["./index.html","./style.css?v=full-v6","./sharing.js?v=full-v6","./shared-space.js?v=full-v6","./app.js?v=full-v6","./manifest.webmanifest","./app-icon.svg"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
@@ -12,6 +12,14 @@ self.addEventListener("fetch",event=>{
  if(request.method!=="GET")return;
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
+ const isAsset=/\.(?:js|css|svg|webmanifest)$/.test(url.pathname);
+ if(isAsset){
+  event.respondWith(fetch(request).then(response=>{
+   if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(request,response.clone()));
+   return response;
+  }).catch(()=>caches.match(request)));
+  return;
+ }
  if(request.mode==="navigate"){
   event.respondWith(fetch(request).then(response=>{
    const type=response.headers.get("content-type")||"";
@@ -22,11 +30,5 @@ self.addEventListener("fetch",event=>{
    }
    return caches.match("./index.html").then(cached=>cached||response);
   }).catch(()=>caches.match("./index.html")));
-  return;
  }
- if(!/\.(?:js|css|svg|webmanifest)$/.test(url.pathname))return;
- event.respondWith(fetch(request).then(response=>{
-  if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(request,response.clone()));
-  return response;
- }).catch(()=>caches.match(request)));
 });
