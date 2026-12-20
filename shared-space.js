@@ -59,17 +59,38 @@ async function renderPage(page){
  if(page==="window")await renderWindow(content);
 }
 async function renderChat(box){
- var c=ctx();box.innerHTML="<section class='card'><h3>"+tr("محادثاتنا","Our conversation")+"</h3><div id='chatMessages' class='shared-list'>"+tr("جارٍ تحميل الرسائل…","Loading messages…")+"</div><form id='chatForm' class='shared-compose'><textarea class='field' name='body' rows='2' maxlength='5000' required placeholder='"+tr("اكتب رسالة…","Write a message…")+"'></textarea><button class='btn'>"+tr("إرسال","Send")+"</button></form></section>";
- async function load(){
-  var r=await c.client.from("shared_messages").select("id,sender_id,body,created_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("created_at",{ascending:true}).limit(150);
+ var c=ctx();
+ box.innerHTML="<section class='card chat-shell'><header class='chat-topbar'><div class='chat-person'><div class='chat-avatar'>♡</div><div><h3>"+tr("محادثتنا","Our chat")+"</h3><span class='chat-presence'><i></i>"+tr("مساحة خاصة بينكما","A private space for two")+"</span></div></div><span class='chat-heart' aria-hidden='true'>♡</span></header><div id='chatMessages' class='shared-list chat-messages' role='log' aria-live='polite' aria-relevant='additions text'><div class='chat-loading'>"+tr("جارٍ تحميل محادثتكما…","Loading your conversation…")+"</div></div><form id='chatForm' class='shared-compose chat-compose'><div class='chat-input-wrap'><textarea class='field' name='body' rows='1' maxlength='5000' required placeholder='"+tr("اكتب رسالة...","Message...")+"' aria-label='"+tr("نص الرسالة","Message text")+"'></textarea></div><button class='btn chat-send' type='submit' aria-label='"+tr("إرسال الرسالة","Send message")+"'><span aria-hidden='true'>➤</span></button></form><p class='chat-hint'>"+tr("هذه المحادثة بينكما فقط ♡","Just the two of you here ♡")+"</p></section>";
+ async function load(initial){
+  var r=await c.client.from("shared_messages").select("id,sender_id,body,created_at").eq("student_id",pair.student_id).eq("supporter_id",pair.supporter_id).order("created_at",{ascending:false}).limit(120);
   var el=document.getElementById("chatMessages");if(!el)return;
-  if(r.error){el.textContent=r.error.message;return}
-  el.innerHTML=(r.data||[]).map(m=>"<article class='shared-bubble "+(m.sender_id===c.userId?"mine":"theirs")+"'><p>"+esc(m.body).replace(/\n/g,"<br>")+"</p><small>"+(m.sender_id===c.userId?tr("أنت","You"):tr("الطرف الآخر","Other person"))+" · "+esc(stamp(m.created_at))+"</small></article>").join("")||"<p class='empty'>"+tr("لا توجد رسائل بعد. ابدآ أول محادثة ♡","No messages yet. Start your first conversation ♡")+"</p>";
-  el.scrollTop=el.scrollHeight;
+  if(r.error){el.innerHTML="<p class='empty'>"+esc(r.error.message)+"</p>";return}
+  var wasNearBottom=el.scrollHeight-el.scrollTop-el.clientHeight<90;
+  var rows=(r.data||[]).reverse(),lastDay="";
+  el.innerHTML=rows.map(function(m){
+   var date=new Date(m.created_at),dayKey=date.getFullYear()+"-"+date.getMonth()+"-"+date.getDate();
+   var dayLabel=date.toLocaleDateString(ar()?"ar":"en",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+   var separator=dayKey!==lastDay?"<div class='chat-day'><span>"+esc(dayLabel)+"</span></div>":"";
+   lastDay=dayKey;
+   var mine=m.sender_id===c.userId,time=date.toLocaleTimeString(ar()?"ar":"en",{hour:"numeric",minute:"2-digit"});
+   return separator+"<article class='shared-bubble "+(mine?"mine":"theirs")+"'><p>"+esc(m.body).replace(/\n/g,"<br>")+"</p><small>"+esc(time)+"</small></article>";
+  }).join("")||"<div class='chat-empty'><div>♡</div><strong>"+tr("أول رسالة تبدأ حكاية","Every conversation starts somewhere")+"</strong><p>"+tr("أرسل أول رسالة وابدأوا حكايتكم هنا","Send the first message and start your story here")+"</p></div>";
+  if(initial||wasNearBottom)el.scrollTop=el.scrollHeight;
  }
- await load();
- var f=document.getElementById("chatForm");f.onsubmit=async e=>{e.preventDefault();var body=new FormData(f).get("body").trim();if(!body)return;var b=f.querySelector("button");b.disabled=true;var r=await c.client.from("shared_messages").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,sender_id:c.userId,body});b.disabled=false;if(r.error){alert(r.error.message);return}f.reset();await load()};
- refreshTimer=setInterval(load,5000);
+ await load(true);
+ var f=document.getElementById("chatForm"),input=f.querySelector("textarea"),send=f.querySelector("button");
+ function resize(){input.style.height="auto";input.style.height=Math.min(input.scrollHeight,120)+"px"}
+ input.addEventListener("input",resize);
+ input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
+ f.onsubmit=async function(e){
+  e.preventDefault();var body=input.value.trim();if(!body||send.disabled)return;
+  send.disabled=true;send.classList.add("is-sending");
+  var r=await c.client.from("shared_messages").insert({student_id:pair.student_id,supporter_id:pair.supporter_id,sender_id:c.userId,body:body});
+  send.disabled=false;send.classList.remove("is-sending");
+  if(r.error){alert(r.error.message);return}
+  f.reset();resize();await load(true);input.focus();
+ };
+ refreshTimer=setInterval(function(){load(false)},4000);
 }
 async function renderJournal(box){
  var c=ctx();
