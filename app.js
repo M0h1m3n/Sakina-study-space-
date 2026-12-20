@@ -73,7 +73,7 @@ async function initAuth(){
     if(signedIn){
       currentRole=session.user.user_metadata?.study_role||null;
       if(!currentRole){roleGate.hidden=false;return;}
-      loadUserState(session.user.id);app.hidden=false;await window.ensureSakinaAutoLink?.();await window.loadSakinaCloudProgress?.();await window.startSakinaPresence?.();if(currentRole==="student")await window.markSakinaLastSeen?.();await window.syncSakinaStudyProgress?.();shell();
+      loadUserState(session.user.id);app.hidden=false;try{await window.ensureSakinaAutoLink?.();await window.loadSakinaCloudProgress?.();await window.startSakinaPresence?.();if(currentRole==="student")await window.markSakinaLastSeen?.();await window.syncSakinaStudyProgress?.()}catch(e){console.warn("Starting in local mode:",e)}shell();
     } else {window.stopSakinaPresence?.();activeUserId=null;currentRole=null;state={...EMPTY_STATE};}
   }
   async function setRole(role){
