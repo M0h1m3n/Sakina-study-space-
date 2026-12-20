@@ -1,6 +1,6 @@
 "use strict";
-const CACHE_NAME="sakina-shell-v10";
-const APP_SHELL=["./index.html","./style.css?v=full-v6","./sharing.js?v=full-v6","./shared-space.js?v=full-v6","./app.js?v=full-v6","./manifest.webmanifest","./app-icon.svg"];
+const CACHE_NAME="sakina-shell-v11";
+const APP_SHELL=["./index.html","./style.css?v=full-v7","./sharing.js?v=full-v7","./shared-space.js?v=full-v7","./app.js?v=full-v7","./manifest.webmanifest","./app-icon.svg"];
 self.addEventListener("install",event=>{
  event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));
 });
