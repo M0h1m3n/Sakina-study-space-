@@ -65,3 +65,36 @@
 .shared-compose{display:flex;gap:9px;align-items:flex-end;margin-top:12px}.shared-compose .field{margin:0;flex:1}
 .shared-entry{max-width:100%;width:100%;background:var(--paper)}.shared-entry h4{margin:0 0 8px}
 @media(max-width:520px){.shared-compose{flex-direction:column;align-items:stretch}.shared-compose .btn{width:100%}.shared-bubble{max-width:96%}}
+
+
+/* Shared journal — keepsake-style entries */
+.journal-page{padding:clamp(16px,3vw,26px)}
+.journal-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px}
+.journal-heading h3{font-size:25px!important;margin:5px 0 7px!important}
+.journal-heading p{margin:0}
+.journal-kicker{font-size:10px;letter-spacing:1.8px;color:var(--plum);font-weight:700}
+.journal-mark{width:52px;height:52px;flex:0 0 52px;border-radius:18px;background:var(--rose);display:grid;place-items:center;color:var(--plum);font-size:27px}
+.journal-form{padding:17px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.journal-form label{display:block;margin:5px 0}
+.journal-form .field{margin:5px 0 12px;background:var(--paper)}
+.journal-form textarea{resize:vertical;min-height:105px;line-height:1.8}
+.journal-form-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.journal-list-heading{display:flex;align-items:center;justify-content:space-between;margin:25px 2px 7px}
+.journal-list-heading h4{margin:0;font:600 18px "Playfair Display",serif}
+.journal-list{max-height:none;padding:8px 1px;gap:13px}
+.journal-entry{max-width:100%;width:100%;padding:17px 18px;border-radius:17px;background:var(--paper);box-shadow:0 5px 18px #72505c0a}
+.journal-entry-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+.journal-author{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--plum)}
+.journal-avatar{width:27px;height:27px;border-radius:10px;display:grid;place-items:center;background:var(--rose);font-size:14px}
+.journal-entry time{font-size:11px;color:var(--muted)}
+.journal-entry h4{font:600 18px "Playfair Display",serif;margin:0 0 9px!important;color:var(--ink)}
+.journal-entry p{font-size:14px;line-height:1.9!important;white-space:pre-wrap;margin:0!important;color:var(--ink)}
+.journal-entry-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.journal-entry-actions .btn{font-size:11px;padding:7px 11px}
+.journal-empty{padding:30px 15px;text-align:center;border:1px dashed var(--line);border-radius:16px;color:var(--muted)}
+.journal-empty>span{display:block;color:var(--pink);font-size:30px;margin-bottom:8px}
+.journal-empty strong{display:block;color:var(--plum);font-size:15px}
+.journal-empty p{font-size:12px;margin:6px 0 0}
+.dark .journal-form{background:#29242b}
+.dark .journal-form .field{background:#332d35}
+@media(max-width:520px){.journal-heading h3{font-size:21px!important}.journal-mark{width:43px;height:43px;flex-basis:43px}.journal-entry{padding:14px}.journal-entry-top{align-items:flex-start}.journal-entry time{text-align:end;max-width:55%}.journal-form-footer{align-items:stretch;flex-direction:column}.journal-form-footer .btn{width:100%}}
