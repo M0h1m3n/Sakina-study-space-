@@ -296,3 +296,17 @@ footer{line-height:1.8}
  .chat-send{width:41px;height:41px;flex-basis:41px}
  .chat-hint{padding-bottom:9px}
 }
+
+
+/* Chat message actions and reply preview */
+.chat-message-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:7px;opacity:.78}
+.chat-message-actions button{border:0;background:transparent;padding:2px 0;color:var(--muted);font:inherit;font-size:10px;cursor:pointer}
+.chat-message-actions button:hover{color:var(--plum);text-decoration:underline}
+.chat-message-actions .chat-delete{color:#ad6879}
+.chat-quoted{margin:0 0 8px;padding:6px 9px;border-inline-start:3px solid var(--pink);border-radius:5px;background:#765b830d;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.chat-reply-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;border-top:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:11px}
+.chat-reply-preview[hidden]{display:none}
+.chat-reply-preview span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-reply-preview button{width:25px;height:25px;flex:0 0 25px;border:0;border-radius:50%;background:var(--rose);color:var(--plum);font-size:18px;cursor:pointer}
+.dark .chat-quoted{background:#ffffff0a}
+@media(hover:none){.chat-message-actions{opacity:1}}
